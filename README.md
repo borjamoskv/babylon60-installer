@@ -1,22 +1,24 @@
 # BABYLON-60 · Instalador para macOS
 
-Instala **CORTEX**, **ERIDU** con inferencia local y el verificador de evidencias
-de **NEMESIS** en un Mac con Apple Silicon. Requiere macOS 14 o posterior.
+Instala **CORTEX PERSIST con su ledger SQLite**, **ERIDU** con inferencia local,
+el verificador **NEMESIS**, el REPL de **AXIOM-0**, la edición MIT de
+**Anvil-Lang** y el inventario de limpieza **SHARUR**. Requiere macOS 14 o
+posterior en un Mac con Apple Silicon.
 La primera instalación descarga unos 4 GB de modelos y dependencias.
 
 ## Instalar en un paso
 
 Pega este bloque de una vez en Terminal, desde cualquier carpeta. Verifica
-la descarga, instala en `~/BABYLON-60-full` y arranca ERIDU.
+la descarga, instala en `~/BABYLON-60-full.2` y arranca ERIDU.
 
 
 ```bash
 bash <<'BABYLON_INSTALL'
 set -euo pipefail
 
-release='https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.1'
+release='https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.2'
 asset='Babylon60-v5.1.0-full-macOS-arm64.zip'
-destination="$HOME/BABYLON-60-full"
+destination="$HOME/BABYLON-60-full.2"
 if [ -e "$destination" ] || [ -L "$destination" ]; then
     printf 'La carpeta ya existe: %s\n' "$destination" >&2
     exit 1
@@ -49,4 +51,18 @@ También puedes descargar el [ZIP de la versión][release], descomprimirlo y
 ejecutar `bash install.sh --profile full --serve` desde esa carpeta. El ZIP
 incluye la guía de uso y la configuración opcional de clientes MCP.
 
-[release]: https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.1
+## Herramientas incluidas
+
+Desde la carpeta de instalación:
+
+- `.venv/bin/micro-axiom-0` abre el REPL de AXIOM-0.
+- `.venv/bin/anvil check archivo.anv` comprueba tipos estáticamente.
+  `.venv/bin/anvil ast archivo.anv` imprime el AST en JSON. Esta edición MIT
+  no usa el motor Z3.
+- `.venv/bin/sharur-inventory /ruta/a/revisar` enumera candidatos de
+  limpieza y sus tamaños aparentes. Opera en modo de solo lectura.
+- `.venv/bin/nemesis-verify --pack /ruta/al/paquete` verifica evidencias.
+- `.venv/bin/babylon60 setup --client codex` registra el servidor MCP de
+  CORTEX PERSIST en Codex.
+
+[release]: https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.2
