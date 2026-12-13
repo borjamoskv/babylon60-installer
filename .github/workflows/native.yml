@@ -1,0 +1,39 @@
+name: Build ERIDU and inspection tools
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/eridu-full-platforms]
+    paths: ['full/native.py', 'full/main.rs', 'full/Cargo.lock', '.github/workflows/native.yml']
+permissions: {}
+jobs:
+  compile:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-11-arm, ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      PYTHON: ${{ startsWith(matrix.os, 'windows') && 'python' || 'python3' }}
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: '2'
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+    steps:
+      - name: Fetch public installer
+        shell: bash
+        run: |
+          git init -q
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -c core.autocrlf=false checkout --detach FETCH_HEAD
+      - name: Build locked sources and test ERIDU
+        shell: bash
+        run: |
+          rustup default stable
+          rustc -vV
+          $PYTHON full/native.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-${{ matrix.os }}
+          path: dist/native
+          if-no-files-found: error
+          retention-days: 7
