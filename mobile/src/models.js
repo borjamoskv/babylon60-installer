@@ -1,6 +1,6 @@
 export * from './storage.js'
 
-export function download(key, progress, signal) {
+export function download(key, progress, signal, files) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./download.worker.js', import.meta.url), {type: 'module'})
     const stop = () => worker.postMessage({cancel: true})
@@ -16,6 +16,6 @@ export function download(key, progress, signal) {
     }
     worker.onerror = event => finish(event.message || 'El navegador cerró la descarga.')
     signal.addEventListener('abort', stop)
-    worker.postMessage({key})
+    worker.postMessage({key, files})
   })
 }

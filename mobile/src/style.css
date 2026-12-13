@@ -62,7 +62,9 @@ pre,#source,.vector{font: .875rem/1.6 var(--mono);white-space:pre-wrap}
 .vector,pre{max-height:300px;overflow:auto}
 dialog{max-width:min(91%,460px);color:var(--ink);margin:auto}
 dialog::backdrop{background:#19282a99}
-#toast{position:fixed;bottom:calc(95px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:white;max-width:530px;width:max-content;max-width:min(530px,91vw);padding:14px 20px;box-shadow:0 6px 20px #0002;border-radius:12px;z-index:3}
+#toast{position:fixed;bottom:calc(95px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:white;width:max-content;max-width:min(530px,91vw);padding:14px 20px;box-shadow:0 6px 20px #0002;border-radius:12px;z-index:3}
 @media(min-width:570px){header{margin-bottom:40px}#seal{margin-top:-10px}.inside{padding:0 32px 22px}.card{padding:24px}}
 @media(max-width:365px){body{padding-inline:14px}.card,.inside{padding-inline:14px}.brand{font-size:14px}nav button{font-size:.65rem}.summary{font-size:.81rem}}
 @media(prefers-reduced-motion:no-preference){#receipt{animation:appear .6s ease-out}#seal{animation:sun 1.15s ease-out} @keyframes appear{from{opacity:0;transform:translateY(10px)}} @keyframes sun{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}}
+summary{font-weight:600;cursor:pointer;color:var(--accent);padding-block:10px}
+#links a{display:block;min-height:44px;font-size:.92rem;padding-bottom:12px}

@@ -4,6 +4,22 @@ En un ledger nuevo, el primer evento de CORTEX es **Génesis #000001**. En cuant
 listo, el instalador crea el ledger local, registra el evento y verifica la
 cadena. Verás la fecha UTC y una huella calculada a partir de tu primer evento.
 
+**[Abrir BABYLON 60 en Android, iPhone o iPad][movil]** · [Guía de instalación móvil](mobile/README.md)
+
+En **Android**, abre el enlace en Chrome y pulsa **Instalar**. En **iOS**, usa
+Safari y elige **Compartir → Añadir a pantalla de inicio**. Abre el nuevo icono
+antes de crear notas o descargar modelos. Cada espacio de datos puede tener
+su propio Génesis.
+
+La app web crea y verifica el ledger SQLite al abrirla por primera vez.
+Pulsa **Preparar ERIDU** para descargar chat ligero (397 MB), visión y chat
+4B (2,95 GB) o vectores (639 MB). La inferencia se ejecuta en el dispositivo.
+La memoria disponible limita los modelos que puede cargar cada móvil.
+La terminal, el servidor MCP y la API HTTP local siguen en las ediciones
+de escritorio.
+
+## Descargas de escritorio
+
 | Sistema | Descarga | Primer paso tras extraer el ZIP |
 | --- | --- | --- |
 | Windows x64 o Windows 11 ARM64 | [Edición completa con ERIDU][full] | Doble clic en `Instalar-Windows.cmd` |
@@ -205,6 +221,7 @@ Puedes ejecutar estos comandos desde la carpeta de instalación.
 - `.venv/bin/babylon60 setup --client codex` registra el servidor MCP de
   CORTEX PERSIST en Codex.
 
+[movil]: https://borjamoskv.github.io/babylon60-installer/
 [portable]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip
 [sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip.sha256
 [mac]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-arm64.zip

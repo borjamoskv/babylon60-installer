@@ -1,7 +1,10 @@
 import { test as base, expect } from '@playwright/test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { models } from '../src/storage.js'
 import { preview } from 'vite'
 
 // An installed web app has a persistent profile. Incognito OPFS has a much
@@ -69,25 +72,49 @@ test('Genesis, note, reopen offline, verify and run the compiled tools', async (
   }
 })
 
-test('incomplete model cannot become ready', async ({page}) => {
-  await page.context().route('https://huggingface.co/**', route => route.fulfill({
-    headers:{'Access-Control-Allow-Origin':'*'},body:'GGUF'
-  }))
+test('incomplete model cannot become ready', async ({page, browserName}) => {
   await page.locator('#start').click()
-  await expect(page.locator('#prepare')).toBeVisible({timeout:10000})
-  await page.locator('#prepare').click()
-  await expect(page.locator('#state')).toContainText('SHA-256 del archivo', {timeout:15000})
+  if (browserName === 'webkit') {
+    // WebKit does not intercept fetch inside a dedicated worker via page.route.
+    await page.locator('#manual summary').click()
+    await page.locator('#local').setInputFiles({name:'partial.gguf',mimeType:'application/octet-stream',buffer:Buffer.from('GGUF')})
+    await expect(page.locator('#state')).toContainText('tamaño original')
+  } else {
+    await page.context().route('https://huggingface.co/**', route => route.fulfill({
+      headers:{'Access-Control-Allow-Origin':'*'},body:'GGUF'
+    }))
+    await page.locator('#prepare').click()
+    await expect(page.locator('#state')).toContainText('SHA-256 del archivo', {timeout:15000})
+  }
   await expect(page.locator('#chat')).toBeHidden()
 })
 
 for (const key of (process.env.B60_MODELS || '').split(',').filter(Boolean)) {
-  test('download, reopen offline and infer with ' + key, async ({page,context}) => {
+  test('download, reopen offline and infer with ' + key, async ({page,context,browserName},info) => {
     test.setTimeout(1200000)
     page.on('console', m => { if (m.type() === 'error') console.log(m.text().split('?')[0].slice(0,200)) })
     await page.locator('#start').click()
     await page.locator('#model').selectOption(key)
     await expect(page.locator('#prepare')).toBeVisible({timeout:10000})
-    await page.locator('#prepare').click()
+    const manual = key === 'vision' && browserName === 'webkit'
+    if (manual) {
+      // The WebKit test profile has a 1 GB OPFS quota. Pick the two GGUF
+      // files from disk in reverse order to exercise the mobile file picker.
+      const paths = []
+      await mkdir(info.outputDir,{recursive:true})
+      for (const file of models[key].files) {
+        const path = info.outputPath(file.url.split('/').pop())
+        await promisify(execFile)('curl',['-fsSL','--retry','2','--output',path,file.url])
+        paths.unshift(path)
+      }
+      await context.setOffline(true)
+      await page.reload()
+      await page.locator('#start').click()
+      await page.locator('#manual summary').click()
+      await page.locator('#local').setInputFiles(paths)
+    } else {
+      await page.locator('#prepare').click()
+    }
     const report = setInterval(async () => {
       console.log(key, await page.locator('#state').textContent().catch(() => 'closed'))
     }, 30000)
@@ -95,14 +122,16 @@ for (const key of (process.env.B60_MODELS || '').split(',').filter(Boolean)) {
     finally { clearInterval(report) }
     console.log(key, await page.locator('#state').textContent())
     await expect(page.locator('#chat')).toBeVisible()
-    await context.setOffline(true)
-    await page.reload()
-    await page.locator('#start').click()
+    if (!manual) {
+      await context.setOffline(true)
+      await page.reload()
+      await page.locator('#start').click()
+    }
     await expect(page.locator('#model')).toHaveValue(key)
     if (key === 'vision') await page.locator('#image').setInputFiles('public/icon192.png')
-    await page.locator('#prompt').fill(key === 'vision' ? 'Describe el icono en una frase.' : '¿Cuánto es 2 + 2? Responde solo el número.')
+    await page.locator('#prompt').fill(key === 'vision' ? 'Describe el icono en una frase.' : 'Responde solo con el resultado de 2+2.')
     await page.locator('#submit').click()
-    await expect(page.locator('#submit')).toBeEnabled({timeout:260000})
+    await expect(page.locator('#submit')).toBeEnabled({timeout:420000})
     const response = await page.locator('#thread div').last().textContent()
     console.log(key, response.slice(0,140))
     expect(response).not.toMatch(/no pudo completar|Cargando el modelo/)

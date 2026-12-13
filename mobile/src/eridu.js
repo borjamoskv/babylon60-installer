@@ -10,11 +10,11 @@ export async function unload() {
   await previous?.exit()
 }
 
-async function load(key) {
+async function load(key, local) {
   if (current === key) return engine
   await unload()
-  const dir = await folder()
-  const files = await Promise.all(models[key].files.map(file => stored(dir, file)))
+  const dir = local ? null : await folder()
+  const files = local || await Promise.all(models[key].files.map(file => stored(dir, file)))
   if (!files.every(Boolean)) throw Error('Descarga primero el modelo.')
   const llama = new Wllama({default: new URL(main, location.href).href}, {suppressNativeLog: true})
   llama.setCompat({wasm: new URL(compat, location.href).href})
@@ -33,8 +33,8 @@ async function load(key) {
   }
 }
 
-export async function answer(key, messages, signal, report) {
-  const llama = await load(key)
+export async function answer(key, messages, signal, report, local) {
+  const llama = await load(key, local)
   if (signal.aborted) return
   if (key === 'embedding') {
     const result = await llama.createEmbedding({input: messages.at(-1).content})

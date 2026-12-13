@@ -54,6 +54,12 @@
           <button id="remove" class="link" hidden>Quitar modelo</button>
         </div>
         <p id="state" class="hint" role="status"></p>
+        <details id="manual">
+          <summary>Usar archivos del teléfono</summary>
+          <p>Guarda los archivos de este modelo en tu dispositivo. Selecciónalos juntos para verificarlos y abrirlos sin otra copia. Tendrás que elegirlos de nuevo en cada sesión.</p>
+          <div id="links"></div>
+          <label>Archivos GGUF<input id="local" type="file" multiple></label>
+        </details>
       </article>
       <div id="chat" hidden>
         <div id="thread" role="log"></div>

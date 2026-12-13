@@ -20,7 +20,7 @@ export function setupChat($) {
   const select = $('model')
   const status = text => $('state').textContent = text
   const key = () => select.value
-  let controller, history = [], inference
+  let controller, history = [], inference, local
   for (const [id, model] of Object.entries(models)) {
     select.add(new Option(model.name + ' · ' + size(sizeOf(id)),id))
   }
@@ -29,7 +29,7 @@ export function setupChat($) {
     if (Object.hasOwn(models,saved)) select.value = saved
   } catch {}
   function lock(busy) {
-    for (const id of ['model','submit','clear','prepare','remove','image','prompt']) $(id).disabled = busy
+    for (const id of ['local','model','submit','clear','prepare','remove','image','prompt']) $(id).disabled = busy
     $('stop').hidden = !busy
   }
   function clear() {
@@ -49,23 +49,36 @@ export function setupChat($) {
     lock(true)
     $('stop').hidden = true
     $('detail').textContent = models[id].description
+    $('manual').hidden = false
+    $('links').replaceChildren()
+    for (const file of models[id].files) {
+      const link = document.createElement('a')
+      link.href = file.url + '?download=true'
+      link.textContent = file.url.split('/').pop() + ' · ' + size(file.size)
+      link.rel = 'noreferrer'
+      link.target = '_blank'
+      $('links').append(link)
+    }
     $('photo').hidden = id !== 'vision'
     $('ask').textContent = id === 'embedding' ? 'Texto para vectorizar' : 'Mensaje'
     $('submit').textContent = id === 'embedding' ? 'Generar vector' : 'Enviar'
     $('prepare').hidden = $('chat').hidden = $('remove').hidden = true
     try {
-      const installed = await ready(id)
+      const installed = !!local || await ready(id)
+      $('manual').hidden = installed
+      $('remove').textContent = local ? 'Cerrar archivos' : 'Quitar modelo'
       $('chat').hidden = $('remove').hidden = !installed
       $('prepare').hidden = installed
       $('prepare').textContent = 'Descargar · ' + size(sizeOf(id))
       $('start').firstChild.textContent = installed ? 'Abrir ERIDU ' : 'Preparar ERIDU '
-      status(installed ? 'Modelo guardado · Listo sin conexión' :
+      status(local ? 'Archivos verificados · Listos para esta sesión' : installed ? 'Modelo guardado · Listo sin conexión' :
         'Descarga desde Hugging Face con verificación SHA-256. Usa wifi y mantén la app abierta.')
     } catch (e) { status(e.message) }
     finally { lock(false) }
   }
   select.onchange = async () => {
     clear()
+    local = undefined
     try { localStorage.setItem('babylon60-eridu-model', key()) } catch {}
     lock(true)
     try { await inference?.unload() }
@@ -76,7 +89,13 @@ export function setupChat($) {
     clear()
     status('Sesión vacía')
   }
-  $('prepare').onclick = async () => {
+  $('prepare').onclick = () => prepare()
+  $('local').onchange = () => {
+    const files = Array.from($('local').files)
+    $('local').value = ''
+    if (files.length) prepare(files)
+  }
+  async function prepare(files) {
     lock(true)
     controller = new AbortController()
     const total = sizeOf(key())
@@ -84,12 +103,13 @@ export function setupChat($) {
     meter.hidden = false
     meter.max = total
     meter.value = 0
-    status('Conectando con Hugging Face…')
+    status(files ? 'Verificando…' : 'Conectando con Hugging Face…')
     try {
       await download(key(), bytes => {
         meter.value = bytes
-        status('Descargando y verificando · ' + size(bytes) + ' de ' + size(total))
-      },controller.signal)
+        status((files ? 'Verificando · ' : 'Descargando y verificando · ') + size(bytes) + ' de ' + size(total))
+      },controller.signal, files)
+      if (files) local = models[key()].files.map(item => files.find(f => f.size === item.size))
       await refresh()
     } catch (e) {
       status(e.message + ' Puedes volver a intentarlo sin perder tu ledger.')
@@ -99,12 +119,13 @@ export function setupChat($) {
     }
   }
   $('remove').onclick = async () => {
-    if (!confirm('¿Quitar ' + models[key()].name + ' del dispositivo y vaciar esta sesión?')) return
+    if (!local && !confirm('¿Quitar ' + models[key()].name + ' del dispositivo y vaciar esta sesión?')) return
     lock(true)
     $('stop').hidden = true
     try {
       await inference?.unload()
-      await remove(key())
+      if (!local) await remove(key())
+      local = undefined
       clear()
       await refresh()
     } catch (e) { status(e.message) }
@@ -129,7 +150,7 @@ export function setupChat($) {
       await inference.answer(key(),request,signal,part => {
         output += part
         reply.textContent = output
-      })
+      },local)
       if (signal.aborted) {
         reply.textContent = output || 'Detenido'
       } else if (key() === 'embedding') {
@@ -137,8 +158,7 @@ export function setupChat($) {
         reply.textContent = JSON.parse(output).length + ' dimensiones\n' + output
       } else {
         if (!output) throw Error('El modelo no devolvió texto.')
-        history = [{role:'user',content:text},{role:'assistant',content:output}]
-          .reduce((all,turn) => [...all,turn],history.slice(-2))
+        history = [...history.slice(-2),{role:'user',content:text},{role:'assistant',content:output}]
       }
       $('prompt').value = $('image').value = ''
     } catch (e) {
