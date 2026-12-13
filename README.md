@@ -6,19 +6,29 @@ el verificador **NEMESIS**, el REPL de **AXIOM-0**, la edición MIT de
 posterior en un Mac con Apple Silicon.
 La primera instalación descarga unos 4 GB de modelos y dependencias.
 
+## Tu primer evento
+
+En cuanto esté listo el entorno, CORTEX abre `~/.babylon60/mcp_ledger.db`.
+Si el ledger está vacío, registra el evento **Génesis #000001** con la versión,
+la fecha UTC y un identificador local aleatorio. Verifica la cadena y muestra
+una huella del primer evento antes de descargar los modelos de ERIDU.
+
+Si ya tenías un ledger, conservarás el historial y la huella original.
+Puedes elegir otra carpeta con `BABYLON_HOME`. Si falla la verificación,
+el instalador se detiene antes de iniciar ERIDU.
+
 ## Instalar en un paso
 
 Pega este bloque de una vez en Terminal, desde cualquier carpeta. Verifica
-la descarga, instala en `~/BABYLON-60-full.2` y arranca ERIDU.
-
+la descarga, instala en `~/BABYLON-60-full.3` y arranca ERIDU.
 
 ```bash
 bash <<'BABYLON_INSTALL'
 set -euo pipefail
 
-release='https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.2'
+release='https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3'
 asset='Babylon60-v5.1.0-full-macOS-arm64.zip'
-destination="$HOME/BABYLON-60-full.2"
+destination="$HOME/BABYLON-60-full.3"
 if [ -e "$destination" ] || [ -L "$destination" ]; then
     printf 'La carpeta ya existe: %s\n' "$destination" >&2
     exit 1
@@ -33,7 +43,7 @@ curl -q --proto '=https' --fail --location --silent --show-error \
 read -r expected < "$stage/checksum"
 actual=$(shasum -a 256 "$stage/$asset")
 actual=${actual%% *}
-if ! [[ "$expected" =~ ^[a-f0-9]{64}$ ]] || [ "$actual" != "$expected" ]; then
+if [ "$expected" != '31012c21a12009a84eb4b479137b7bb35950fc4e2953fe37c155904f1b5a85ea' ] || [ "$actual" != "$expected" ]; then
     echo 'La suma SHA-256 del instalador no coincide.' >&2
     exit 1
 fi
@@ -51,6 +61,16 @@ También puedes descargar el [ZIP de la versión][release], descomprimirlo y
 ejecutar `bash install.sh --profile full --serve` desde esa carpeta. El ZIP
 incluye la guía de uso y la configuración opcional de clientes MCP.
 
+### Reanudar una instalación
+
+Si ya descomprimiste esta versión y se interrumpió la descarga de los modelos,
+ejecuta el instalador desde su carpeta. Al reanudar, CORTEX comprueba la huella
+sin duplicar el evento Génesis.
+
+```bash
+cd "$HOME/BABYLON-60-full.3" && bash install.sh --profile full --serve --port "${BABYLON_ERIDU_PORT:-1234}"
+```
+
 ## Herramientas incluidas
 
 Desde la carpeta de instalación:
@@ -65,4 +85,4 @@ Desde la carpeta de instalación:
 - `.venv/bin/babylon60 setup --client codex` registra el servidor MCP de
   CORTEX PERSIST en Codex.
 
-[release]: https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.2
+[release]: https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.3
