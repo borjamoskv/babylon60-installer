@@ -1,7 +1,7 @@
 name: Mobile Genesis and ERIDU
 on:
   push:
-    branches: [main, codex/genesis-eridu-mobile]
+    branches: [main]
     paths: ['mobile/**', '.github/workflows/mobile.yml']
   workflow_dispatch:
     inputs:
@@ -37,7 +37,7 @@ jobs:
         with:
           path: mobile/dist
   inference:
-    if: inputs.models || github.ref == 'refs/heads/codex/genesis-eridu-mobile'
+    if: inputs.models
     name: Offline ${{ matrix.browser }} · ${{ matrix.models }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30

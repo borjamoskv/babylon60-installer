@@ -6,6 +6,8 @@ cadena. Verás la fecha UTC y una huella calculada a partir de tu primer evento.
 
 **[Abrir BABYLON 60 en Android, iPhone o iPad][movil]** · [Guía de instalación móvil](mobile/README.md)
 
+<a href="https://borjamoskv.github.io/babylon60-installer/"><img src="babylon60-mobile.png" alt="Escanea para instalar BABYLON 60 en el móvil" width="148"></a>
+
 En **Android**, abre el enlace en Chrome y pulsa **Instalar**. En **iOS**, usa
 Safari y elige **Compartir → Añadir a pantalla de inicio**. Abre el nuevo icono
 antes de crear notas o descargar modelos. Cada espacio de datos puede tener

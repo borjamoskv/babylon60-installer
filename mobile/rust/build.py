@@ -83,7 +83,7 @@ def notices(packages, rust):
         lines.append(license_file.read_text(encoding="utf-8").strip())
         if (folder / "LICENSE-UNICODE").exists():
             lines.append((folder / "LICENSE-UNICODE").read_text(encoding="utf-8").strip())
-    return "\n".join(lines) + "\n"
+    return "\n".join(row.rstrip() for row in "\n".join(lines).splitlines()) + "\n"
 
 
 def build(cache, work):
