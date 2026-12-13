@@ -34,11 +34,16 @@ PY
 for wheel in "$out"/*.whl; do
     unzip -q "$wheel" -d check
 done
-find check -name '*.so' -exec otool -L {} + | tee dependencies.txt
-if grep -E '(/usr/local/|/opt/|@rpath/|/Users/)' dependencies.txt; then
-    echo "Build depends on a non-system library" >&2
-    exit 1
-fi
+# LC_ID_DYLIB is a module's own install name, not a loaded dependency.
+for module in check/cbor2/*.so check/cryptography/hazmat/bindings/*.so; do
+    lipo "$module" -verify_arch x86_64
+    otool -l "$module" | awk '
+        $1 == "cmd" { load = ($2 ~ /^LC_(LOAD|LOAD_WEAK|REEXPORT|LOAD_UPWARD)_DYLIB$/) }
+        load && $1 == "name" {
+            print $2
+            if ($2 !~ /^\/(usr\/lib|System\/Library)\//) exit 1
+        }'
+done
 cp "$OPENSSL_DIR/LICENSE.txt" "$out/OPENSSL-LICENSE.txt"
 cd "$out"
 shasum -a 256 ./*.whl OPENSSL-LICENSE.txt

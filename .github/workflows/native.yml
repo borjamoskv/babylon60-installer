@@ -38,7 +38,7 @@ jobs:
           $PYTHON full/native.py
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             for binary in eridu-infer micro-axiom-0 anvil; do
-              lipo -verify_arch x86_64 "dist/native/$binary"
+              lipo "dist/native/$binary" -verify_arch x86_64
               otool -L "dist/native/$binary"
             done
           fi
