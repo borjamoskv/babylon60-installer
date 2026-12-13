@@ -34,9 +34,12 @@ foreach ($relative in $required) {
 $cli = Join-Path $repoRoot ".venv/Scripts/babylon60.exe"
 $server = Join-Path $repoRoot ".venv/Scripts/babylon60-mcp.exe"
 $python = Join-Path $repoRoot ".venv/Scripts/python.exe"
+$arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+# The locked cryptography wheels for Windows require x64, including on Windows 11 ARM.
+$runtime = if ($arch -eq "ARM64") { "cpython-3.12-windows-x86_64-none" } else { "3.12" }
 if ($DryRun) {
     Write-Output "BABYLON_TERMINAL_VERIFIED: $repoRoot"
-    Write-Output "Install: uv sync --locked --no-dev --no-editable --quiet --python 3.12"
+    Write-Output "Install: uv sync --locked --no-dev --no-editable --quiet --python $runtime"
     Write-Output "CORTEX: verify the local ledger and record genesis only if empty (not executed)."
     Write-Output "CLI: $cli"
     Write-Output "MCP stdio: $server"
@@ -77,7 +80,6 @@ try {
     if ($installed) {
         $uv = $installed.Source
     } else {
-        $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
         switch ($arch) {
             "AMD64" {
                 $target = "uv-x86_64-pc-windows-msvc"
@@ -100,7 +102,7 @@ try {
         $uv = (Get-ChildItem -LiteralPath $stage.FullName -Recurse -Filter uv.exe -File).FullName
     }
     $env:UV_PROJECT_ENVIRONMENT = Join-Path $repoRoot ".venv"
-    & $uv sync --locked --no-dev --no-editable --quiet --python 3.12 | ForEach-Object { [Console]::Error.WriteLine($_) }
+    & $uv sync --locked --no-dev --no-editable --quiet --python $runtime | ForEach-Object { [Console]::Error.WriteLine($_) }
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     if (-not (Test-Path -LiteralPath $python -PathType Leaf) -or
         -not (Test-Path -LiteralPath $cli -PathType Leaf) -or
