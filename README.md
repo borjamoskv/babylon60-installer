@@ -4,6 +4,18 @@ En un ledger nuevo, el primer evento de CORTEX es **Génesis #000001**. En cuant
 listo, el instalador crea el ledger local, registra el evento y verifica la
 cadena. Verás la fecha UTC y una huella calculada a partir de tu primer evento.
 
+## [Instalar con ChatGPT o Claude](https://borjamoskv.github.io/babylon60-installer/agente/)
+
+1. Elige **Ordenador** o **Móvil o tableta**.
+2. Pulsa **Copiar instrucciones**.
+3. Pégalas en tu chat y envíalas. También puedes adjuntar el archivo de instrucciones.
+
+Con acceso autorizado a la terminal de tu ordenador, el agente puede instalar BABYLON 60 completo y verificar Génesis y ERIDU. En un chat normal te guiará paso a paso. En Android, iPhone y iPad tú confirmas la instalación en el navegador.
+
+[Instrucciones para ordenador](https://borjamoskv.github.io/babylon60-installer/agente/ordenador.txt) · [Instrucciones para móvil](https://borjamoskv.github.io/babylon60-installer/agente/movil.txt)
+
+## Instalar en el móvil
+
 **[Abrir BABYLON 60 en Android, iPhone o iPad][movil]** · [Guía de instalación móvil](mobile/README.md)
 
 <a href="https://borjamoskv.github.io/babylon60-installer/"><img src="babylon60-mobile.png" alt="Escanea para instalar BABYLON 60 en el móvil" width="148"></a>

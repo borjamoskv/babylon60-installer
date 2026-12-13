@@ -30,7 +30,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return
-  const path = request.mode === 'navigate' ? 'index.html' : request.url.slice(self.registration.scope.length)
+  const url = new URL(request.url)
+  let path = url.pathname.slice(new URL(self.registration.scope).pathname.length)
+  if (!path || path.endsWith('/')) path += 'index.html'
   if (!assets.includes(path)) return
   event.respondWith(caches.open(cache).then(async store =>
     (await store.match(new URL(path, self.registration.scope))) || fetch(request)))

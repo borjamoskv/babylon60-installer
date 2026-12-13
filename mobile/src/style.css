@@ -68,3 +68,4 @@ dialog::backdrop{background:#19282a99}
 @media(prefers-reduced-motion:no-preference){#receipt{animation:appear .6s ease-out}#seal{animation:sun 1.15s ease-out} @keyframes appear{from{opacity:0;transform:translateY(10px)}} @keyframes sun{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}}
 summary{font-weight:600;cursor:pointer;color:var(--accent);padding-block:10px}
 #links a{display:block;min-height:44px;font-size:.92rem;padding-bottom:12px}
+.agent-link{text-align:center}.agent-link a{display:inline-block;padding:10px}

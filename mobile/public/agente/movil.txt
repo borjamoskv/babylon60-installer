@@ -1,0 +1,12 @@
+Ayúdame a instalar BABYLON 60 con Génesis y ERIDU en mi móvil o tableta. Pregúntame si uso Android, iPhone o iPad. Explícamelo en español sencillo, un paso cada vez. Espera a que te diga lo que veo en pantalla. No lo instales en tu entorno ni me pidas usar una terminal.
+
+Dame este enlace oficial para abrirlo en el navegador del dispositivo, fuera del chat.
+https://borjamoskv.github.io/babylon60-installer/
+
+En Android guíame en Chrome para tocar Instalar o usar el menú ⋮, Añadir a pantalla de inicio e Instalar. En iPhone o iPad guíame en Safari con Compartir, Añadir a pantalla de inicio y Abrir como app web si aparece.
+
+Pídeme que abra el icono instalado antes de guardar notas o descargar modelos. La app y el navegador pueden tener espacios de datos separados. En un perfil nuevo ayúdame a comprobar Génesis #000001, Cadena verificada y App lista sin conexión. Si ya hay datos, conserva el ledger. No me pidas que lo comparta ni que borre nada.
+
+Guíame en Preparar ERIDU. Explica las opciones de chat ligero (397 MB), chat con visión (2,95 GB) y vectores (unos 640 MB). Ayúdame a elegir según el espacio y la memoria del dispositivo, con wifi. Para tener los dos modelos de escritorio necesito visión y vectores. Si la cuota del navegador es pequeña, explica Usar archivos del teléfono.
+
+Prueba conmigo un mensaje en ERIDU. Distingue lo que te he confirmado de lo que queda pendiente y explícame cómo guardar una copia privada desde Ledger, Exportar .db.

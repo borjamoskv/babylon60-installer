@@ -31,6 +31,40 @@ test.beforeAll(async () => {
   origin = server.resolvedUrls.local[0]
 })
 test.afterAll(async () => { await server?.close() })
+test('agent instructions work before installation, without creating a ledger', async ({page}) => {
+  // Avoid changing a user's real clipboard during local tests.
+  await page.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:{
+    writeText: async text => { if (window.deny) throw Error(); window.copied = text }
+  }}))
+  await page.goto(new URL('agente/', origin).href)
+  await expect(page.getByRole('heading', {level:1})).toContainText('Instala BABYLON 60')
+  await page.getByLabel('Ordenador').check()
+  await page.locator('#copy').click()
+  const desktop = await page.evaluate(() => window.copied)
+  expect(desktop).toContain('bash install.sh --install')
+  expect(desktop).toContain('install.ps1 -Install')
+  for (const name of ['install.sh', 'install.ps1']) {
+    const {createHash} = await import('node:crypto')
+    const {readFile} = await import('node:fs/promises')
+    const digest = createHash('sha256').update(await readFile('../agent/' + name)).digest('hex')
+    expect(desktop).toContain('agent/' + name + '\nSHA-256 ' + digest)
+  }
+  await expect(page.locator('#download')).toHaveAttribute('download','BABYLON-60-ordenador.txt')
+  await page.getByLabel('Móvil o tableta').check()
+  await page.locator('#copy').click()
+  const mobile = await page.evaluate(() => window.copied)
+  expect(mobile).toContain('Añadir a pantalla de inicio')
+  expect(mobile).not.toContain('install.sh')
+  await expect(page.locator('#download')).toHaveAttribute('download','BABYLON-60-movil.txt')
+  await page.evaluate(() => {window.deny = true})
+  await page.locator('#copy').click()
+  await expect(page.locator('#instructions')).toBeVisible()
+  await expect(page.locator('#instructions')).toHaveValue(mobile)
+  expect(await page.evaluate(async () => (await indexedDB.databases()).length)).toBe(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test.describe('installed app', () => {
 test.beforeEach(async ({page}) => {
   page.on('pageerror', e => console.error(e.message))
   await page.goto(origin)
@@ -40,6 +74,18 @@ test.beforeEach(async ({page}) => {
   const quota = await page.evaluate(async () => (await navigator.storage.estimate()).quota)
   console.log('Storage quota', quota, await page.locator('#state').textContent())
 })
+test('open the agent guide offline and return to the same ledger', async ({page,context}) => {
+  const hash = await page.locator('#fingerprint').textContent()
+  await context.setOffline(true)
+  await page.locator('#home .agent-link a').click()
+  await expect(page.locator('#copy')).toBeEnabled()
+  await page.getByLabel('Móvil o tableta').check()
+  await expect(page.locator('#instructions')).toHaveValue(/Añadir a pantalla de inicio/)
+  await page.locator('.brand').click()
+  await expect(page.locator('#fingerprint')).toHaveText(hash)
+  await expect(page.locator('#count')).toHaveText('1 evento →')
+})
+
 test('Genesis, note, reopen offline, verify and run the compiled tools', async ({page,context}) => {
   const hash = await page.locator('#fingerprint').textContent()
   await page.locator('#install').click()
@@ -147,3 +193,4 @@ for (const key of (process.env.B60_MODELS || '').split(',').filter(Boolean)) {
     await expect(page.locator('#prepare')).toBeVisible({timeout:30000})
   })
 }
+})

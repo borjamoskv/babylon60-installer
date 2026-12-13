@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="description" content="Instala BABYLON 60 con Génesis y ERIDU. Instrucciones listas para ChatGPT, Claude y agentes locales.">
+  <title>Instalar con ChatGPT o Claude · BABYLON 60</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="./agent.css">
+  <script defer src="./agent.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../"><img src="../mark.svg" width="38" height="38" alt="">BABYLON <b>60</b></a>
+    <a class="help" href="https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.3">Instalación manual ↗</a>
+  </header>
+  <main>
+    <p class="label">Génesis &nbsp;·&nbsp; ERIDU &nbsp;/&nbsp; 5.1.0</p>
+    <h1>Instala BABYLON 60<br>con tu asistente.</h1>
+    <p class="lead">Copia las instrucciones y pégalas en ChatGPT, Claude o tu agente local.</p>
+    <article>
+      <fieldset>
+        <legend><span>1</span> ¿Dónde lo quieres instalar?</legend>
+        <div class="switch">
+          <label><input type="radio" name="device" value="ordenador" checked>Ordenador</label>
+          <label><input type="radio" name="device" value="movil">Móvil o tableta</label>
+        </div>
+      </fieldset>
+      <p class="hint" id="desktop">Windows, Mac o Linux · Reserva 15 GB libres. Un agente con acceso a la terminal de tu ordenador puede instalar y comprobar Génesis y ERIDU. En un chat normal, te guiará paso a paso.</p>
+      <p class="hint" id="mobile" hidden>Android, iPhone o iPad · Tu asistente te guiará. Tú confirmarás la instalación en el navegador y elegirás qué modelos descargar.</p>
+      <button id="copy" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4V4h12v1"/></svg><span id="label">Copiar instrucciones</span></button>
+      <p id="status" role="status" hidden></p>
+      <details>
+        <summary>Leer antes de copiar</summary>
+        <textarea id="instructions" readonly spellcheck="false" rows="9" aria-label="Instrucciones para el asistente"></textarea>
+      </details>
+      <div class="next">
+        <h2><span>2</span> Pégalas en tu chat</h2>
+        <div class="links">
+          <a target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/">ChatGPT ↗</a>
+          <a target="_blank" rel="noopener noreferrer" href="https://claude.ai/new">Claude ↗</a>
+        </div>
+        <p class="hint">Tú decides cuándo enviar el mensaje. También puedes <a id="download" href="./ordenador.txt" download="BABYLON-60-ordenador.txt">descargar el archivo de instrucciones</a> y adjuntarlo.</p>
+      </div>
+      <noscript><a href="./ordenador.txt">Instrucciones para ordenador</a> · <a href="./movil.txt">Instrucciones para móvil</a></noscript>
+    </article>
+    <footer><a href="../">Abrir la app móvil</a> · <a href="https://github.com/borjamoskv/babylon60-installer/tree/main/agent">Revisar los lanzadores</a></footer>
+  </main>
+</body>
+</html>

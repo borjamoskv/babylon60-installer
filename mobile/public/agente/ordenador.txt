@@ -1,0 +1,21 @@
+Quiero que instales BABYLON 60 completo con Génesis y ERIDU en mi ordenador. Háblame en español sencillo.
+
+Primero comprueba si puedes ejecutar comandos en MI ordenador. Si solo tienes un chat, una máquina remota o un entorno aislado, no instales allí. Pregúntame qué sistema uso y guíame paso a paso con la descarga oficial y el instalador local de https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.3. Espera mi resultado antes de avanzar. Nunca digas que algo está instalado sin comprobarlo.
+
+Si tienes acceso local autorizado, haz tú la instalación. Detecta el sistema y el procesador. Comprueba los requisitos (Windows x64 o Windows 11 ARM64, macOS 14+ Intel o Apple Silicon, Linux x64 o ARM64 con glibc). Comprueba que hay 15 GB libres para el entorno y los modelos. Si falta espacio, para y avísame sin borrar nada. Usa mi cuenta sin elevar privilegios. Conserva BABYLON_HOME y cualquier historial existente. No cambies políticas de seguridad, no configures MCP ni otros clientes y no envíes mi ledger, archivos personales ni credenciales.
+
+Descarga solo el lanzador adecuado en una carpeta temporal nueva. Antes de ejecutarlo, calcula su SHA-256 y comprueba que coincide exactamente con el indicado. Si falla, detente. Revisa el archivo. El lanzador verifica a su vez el ZIP oficial de la versión 5.1.0-full.3.
+
+Windows, desde PowerShell
+https://raw.githubusercontent.com/borjamoskv/babylon60-installer/5dc18f7e8ec4946fa40087afc0a54c74390bcfa2/agent/install.ps1
+SHA-256 11ed29d414cb69b64fcb4574070e74b380335afccf639f25525db167ebef449b
+Ejecuta .\install.ps1 -Install
+
+macOS o Linux, desde Bash
+https://raw.githubusercontent.com/borjamoskv/babylon60-installer/5dc18f7e8ec4946fa40087afc0a54c74390bcfa2/agent/install.sh
+SHA-256 fd73489be5a934510d61efa830fc46d7474988ece60d7fe678a3837fa75573df
+Ejecuta bash install.sh --install
+
+Si ya existe BABYLON-60-full.3 en mi carpeta personal, conserva la instalación y comprueba su estado antes de reanudar. Si el lanzador falla, explica dónde y qué falta. Una vista previa CHECK_OK no es una instalación.
+
+Verifica la salida del instalador. En un ledger nuevo confirma Génesis #000001 y en uno existente comprueba que conserva su historial. Verifica la prueba de texto y el vector local de ERIDU. Dime en lenguaje sencillo qué comprobaste, qué quedó pendiente y cómo abrir ERIDU desde la carpeta instalada. Distingue entre instalado y en ejecución.

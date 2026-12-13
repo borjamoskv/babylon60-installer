@@ -2,6 +2,8 @@
 
 **[Abrir BABYLON 60](https://borjamoskv.github.io/babylon60-installer/)** · Aplicación web instalable · 5.1.0
 
+[¿Prefieres que ChatGPT o Claude te guíe? Copia las instrucciones de instalación.](https://borjamoskv.github.io/babylon60-installer/agente/)
+
 | Dispositivo | Instalación |
 | --- | --- |
 | [Android con Chrome](https://support.google.com/chrome/answer/9658361?hl=es&co=GENIE.Platform%3DAndroid) | Abre la app y pulsa **Instalar**. También puedes abrir el menú ⋮ y elegir **Añadir a pantalla de inicio** e **Instalar**. |
