@@ -1,0 +1,34 @@
+BABYLON-60    /    CORTEX PERSIST                        5.1.0
+
+Tu historia empieza aquí.
+
+Extrae todo el ZIP en una carpeta de tu usuario. Conserva la carpeta después
+de instalar. Necesitarás conexión a Internet para preparar el entorno.
+
+  Windows   Haz doble clic en Instalar-Windows.cmd.
+  Linux     Abre una terminal en la carpeta y ejecuta bash install.sh.
+
+El instalador usa uv o descarga una copia temporal que verifica con SHA-256.
+Prepara Python 3.12 y las dependencias en .venv. En Windows, el lanzador
+usa Windows PowerShell con una política temporal para ese proceso.
+
+Al abrir un ledger vacío, CORTEX guarda Génesis #000001 y muestra su huella.
+En una reinstalación comprueba el historial y conserva el primer evento.
+
+  Windows   %USERPROFILE%\.babylon60\mcp_ledger.db
+  Linux     ~/.babylon60/mcp_ledger.db
+
+Si ya usabas BABYLON_HOME, se respeta esa carpeta. Puedes volver a ejecutar
+el instalador. Si la verificación falla, conserva el archivo y sus auxiliares
+antes de investigar el error.
+
+Para consultar los comandos desde esta carpeta, ejecuta
+
+  PowerShell    .\.venv\Scripts\babylon60.exe --help
+  Linux         .venv/bin/babylon60 --help
+
+Esta edición incluye la CLI y el servidor MCP. La conexión con un cliente es
+opcional. Sustituye --help por setup --client codex para conectar Codex.
+La descarga completa de ERIDU para Mac está disponible por separado.
+
+https://github.com/borjamoskv/babylon60-installer

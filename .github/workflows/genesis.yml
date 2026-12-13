@@ -1,0 +1,33 @@
+name: Genesis on Windows and Linux
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, codex/genesis-windows-linux]
+    paths: ['portable/**', '.github/workflows/genesis.yml']
+
+permissions: {}
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      PYTHON: ${{ matrix.os == 'windows-2022' && 'python' || 'python3' }}
+    steps:
+      - name: Fetch this public commit without credentials
+        shell: bash
+        run: |
+          git init -q
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -c core.autocrlf=false checkout --detach FETCH_HEAD
+      - name: Package the terminal installer from the pinned public release
+        shell: bash
+        run: $PYTHON portable/build.py
+      - name: Verify the native installer and read back the ledger
+        shell: bash
+        run: $PYTHON portable/verify.py dist/*-Genesis-Windows-Linux.zip
