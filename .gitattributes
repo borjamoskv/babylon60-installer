@@ -1,0 +1,2 @@
+agent/*.sh text eol=lf
+agent/*.ps1 text eol=lf

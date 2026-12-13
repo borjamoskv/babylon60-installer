@@ -1,0 +1,56 @@
+name: Install with a local agent
+on:
+  push:
+    branches: [codex/instalar-con-agente]
+    paths: ['agent/install.*', '.github/workflows/agent-install.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-11-arm, ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      BABYLON_HOME: ${{ github.workspace }}/Test user state
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check and install on Windows
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & .\agent\install.ps1
+          if (Test-Path -LiteralPath $env:BABYLON_HOME) { throw 'Preview created state' }
+          & .\agent\install.ps1 -Install
+          if ($LASTEXITCODE -ne 0) { throw 'Installation failed' }
+      - name: Check and install on Linux and macOS
+        if: runner.os != 'Windows'
+        run: |
+          bash agent/install.sh --check
+          test ! -e "$BABYLON_HOME"
+          bash agent/install.sh --install
+      - name: Verify the new SQLite database and refuse to overwrite the installation
+        shell: python
+        run: |
+          import os, sqlite3, subprocess, sys
+          from pathlib import Path
+          home = Path(os.environ["BABYLON_HOME"])
+          db = home / "mcp_ledger.db"
+          assert db.is_file()
+          with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as conn:
+              row = conn.execute("SELECT seq, event_type FROM cortex_ledger ORDER BY seq").fetchall()
+              assert row == [(1, 'installation.genesis')], row
+          app = Path.home() / "BABYLON-60-full.3"
+          assert (app / ".venv").is_dir()
+          cmd = (["powershell.exe", "-NoProfile", "-File", "agent/install.ps1", "-Install"]
+                 if sys.platform == "win32" else ["bash", "agent/install.sh", "--install"])
+          retry = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          assert retry.returncode != 0 and b"Ya existe" in retry.stdout, retry.stdout[-500:]
+          print("Verified installation.genesis #1 and protection of an existing installation.")
