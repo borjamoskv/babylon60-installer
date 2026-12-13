@@ -18,7 +18,7 @@
   <main>
     <p class="label">Génesis &nbsp;·&nbsp; ERIDU &nbsp;/&nbsp; 5.1.0</p>
     <h1>Instala BABYLON 60<br>con tu asistente.</h1>
-    <p class="lead">Copia las instrucciones y pégalas en ChatGPT, Claude o tu agente local.</p>
+    <p class="lead">Elige el dispositivo y abre el chat con las instrucciones de instalación ya escritas.</p>
     <article>
       <fieldset>
         <legend><span>1</span> ¿Dónde lo quieres instalar?</legend>
@@ -29,20 +29,24 @@
       </fieldset>
       <p class="hint" id="desktop">Windows, Mac o Linux · Reserva 15 GB libres. Un agente con acceso a la terminal de tu ordenador puede instalar y comprobar Génesis y ERIDU. En un chat normal, te guiará paso a paso.</p>
       <p class="hint" id="mobile" hidden>Android, iPhone o iPad · Tu asistente te guiará. Tú confirmarás la instalación en el navegador y elegirás qué modelos descargar.</p>
-      <button id="copy" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4V4h12v1"/></svg><span id="label">Copiar instrucciones</span></button>
+      <div class="next">
+        <h2><span>2</span> Abre el chat</h2>
+        <div class="links">
+          <a id="chatgpt" target="_blank" rel="noopener noreferrer" aria-disabled="true">ChatGPT ↗</a>
+          <a id="claude" target="_blank" rel="noopener noreferrer" aria-disabled="true">Claude ↗</a>
+        </div>
+        <p class="hint">Al pulsar, compartes las instrucciones con el asistente elegido. ChatGPT puede iniciar la conversación automáticamente. Si el texto queda en borrador, pulsa <b>Enviar</b>.</p>
+      </div>
       <p id="status" role="status" hidden></p>
       <details>
-        <summary>Leer antes de copiar</summary>
-        <textarea id="instructions" readonly spellcheck="false" rows="9" aria-label="Instrucciones para el asistente"></textarea>
-      </details>
-      <div class="next">
-        <h2><span>2</span> Pégalas en tu chat</h2>
-        <div class="links">
-          <a target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/">ChatGPT ↗</a>
-          <a target="_blank" rel="noopener noreferrer" href="https://claude.ai/new">Claude ↗</a>
+        <summary>Ver instrucciones y otras opciones</summary>
+        <textarea id="instructions" readonly spellcheck="false" rows="8" aria-label="Instrucciones para el asistente"></textarea>
+        <p class="hint">Si el chat se abre vacío tras iniciar sesión, vuelve y pulsa el mismo botón. También puedes copiar el texto o adjuntarlo como archivo.</p>
+        <div class="fallback">
+          <button id="copy" disabled><span id="label">Copiar texto</span></button>
+          <a id="download" href="./ordenador.txt" download="BABYLON-60-ordenador.txt">Descargar .txt</a>
         </div>
-        <p class="hint">Tú decides cuándo enviar el mensaje. También puedes <a id="download" href="./ordenador.txt" download="BABYLON-60-ordenador.txt">descargar el archivo de instrucciones</a> y adjuntarlo.</p>
-      </div>
+      </details>
       <noscript><a href="./ordenador.txt">Instrucciones para ordenador</a> · <a href="./movil.txt">Instrucciones para móvil</a></noscript>
     </article>
     <footer><a href="../">Abrir la app móvil</a> · <a href="https://github.com/borjamoskv/babylon60-installer/tree/main/agent">Revisar los lanzadores</a></footer>

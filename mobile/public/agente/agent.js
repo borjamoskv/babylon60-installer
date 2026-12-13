@@ -4,6 +4,20 @@ const details = document.querySelector('details')
 const cached = new Map()
 let selection
 
+// Real anchors keep the navigation on the user's click, including on mobile.
+function prepareChats(text) {
+  for (const [id, base] of [['chatgpt', 'https://chatgpt.com/?q='], ['claude', 'https://claude.ai/new?q=']]) {
+    const link = get(id)
+    if (text) {
+      link.href = base + encodeURIComponent(text)
+      link.removeAttribute('aria-disabled')
+    } else {
+      link.removeAttribute('href')
+      link.setAttribute('aria-disabled', 'true')
+    }
+  }
+}
+
 function status(message) {
   get('status').textContent = message
   get('status').hidden = !message
@@ -13,10 +27,11 @@ async function select(device) {
   selection = device
   get('desktop').hidden = device !== 'ordenador'
   get('mobile').hidden = device !== 'movil'
+  prepareChats(null)
   get('copy').disabled = true
   get('instructions').value = ''
-  get('label').textContent = 'Copiar instrucciones'
-  status('')
+  get('label').textContent = 'Copiar texto'
+  status('Preparando el mensaje…')
   const download = get('download')
   download.href = './' + device + '.txt'
   download.download = 'BABYLON-60-' + device + '.txt'
@@ -30,9 +45,13 @@ async function select(device) {
     }
     if (selection !== device) return
     get('instructions').value = cached.get(device)
+    prepareChats(get('instructions').value)
     get('copy').disabled = false
+    status('')
   } catch {
-    if (selection === device) status('No se pudo cargar el texto. Prueba el enlace de descarga de abajo.')
+    if (selection !== device) return
+    details.open = true
+    status('No se pudo cargar el mensaje. Prueba a descargar el archivo de instrucciones.')
   }
 }
 
@@ -43,7 +62,7 @@ get('copy').onclick = async () => {
     await navigator.clipboard.writeText(area.value)
     if (selection !== device) return
     get('label').textContent = 'Instrucciones copiadas'
-    status('Abre tu chat, pega el texto y pulsa Enviar.')
+    status('Texto copiado.')
   } catch {
     if (selection !== device) return
     details.open = true

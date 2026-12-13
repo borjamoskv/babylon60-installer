@@ -2,7 +2,7 @@
 
 **[Abrir BABYLON 60](https://borjamoskv.github.io/babylon60-installer/)** · Aplicación web instalable · 5.1.0
 
-[¿Prefieres que ChatGPT o Claude te guíe? Copia las instrucciones de instalación.](https://borjamoskv.github.io/babylon60-installer/agente/)
+[Abre ChatGPT o Claude con las instrucciones de instalación ya escritas.](https://borjamoskv.github.io/babylon60-installer/agente/)
 
 | Dispositivo | Instalación |
 | --- | --- |

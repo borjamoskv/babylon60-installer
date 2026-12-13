@@ -31,6 +31,42 @@ test.beforeAll(async () => {
   origin = server.resolvedUrls.local[0]
 })
 test.afterAll(async () => { await server?.close() })
+test('one click opens each assistant with the selected installation text', async ({page,context}) => {
+  // Capture real link navigations without contacting either chat service.
+  const chats = {chatgpt:'https://chatgpt.com/', claude:'https://claude.ai/new'}
+  const requests = []
+  await context.route(/^https:\/\/(chatgpt\.com|claude\.ai)\//, async route => {
+    requests.push(route.request().url())
+    await route.fulfill({ contentType:'text/html', body:'<title>Captured navigation</title>' })
+  })
+  await page.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:{
+    writeText: async () => { window.clipboardUsed = true }
+  }}))
+  await page.goto(new URL('agente/', origin).href)
+  const {chatTable} = await import('../scripts/chat-links.mjs')
+  const {readFile} = await import('node:fs/promises')
+  expect(await readFile('../README.md','utf8')).toContain(await chatTable())
+  for (const [device,label] of [['ordenador','Ordenador'],['movil','Móvil o tableta']]) {
+    const prompt = (await readFile('public/agente/' + device + '.txt', 'utf8')).trim()
+    await page.getByLabel(label).check()
+    await expect(page.locator('#instructions')).toHaveValue(prompt)
+    await expect(page.locator('#copy')).toBeHidden()
+    for (const [id,base] of Object.entries(chats)) {
+      const link = page.locator('#' + id)
+      await expect(link).toHaveAttribute('href',base + '?q=' + encodeURIComponent(prompt))
+      const [tab] = await Promise.all([context.waitForEvent('page'), link.click()])
+      await expect(tab).toHaveTitle('Captured navigation')
+      const url = new URL(requests.shift())
+      expect(url.origin + url.pathname).toBe(base)
+      expect([...url.searchParams]).toEqual([['q',prompt]])
+      expect(url.hash).toBe('')
+      expect(url.href.length).toBeLessThan(2000)
+      await tab.close()
+    }
+  }
+  expect(await page.evaluate(() => window.clipboardUsed)).toBeUndefined()
+})
+
 test('agent instructions work before installation, without creating a ledger', async ({page}) => {
   // Avoid changing a user's real clipboard during local tests.
   await page.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:{
@@ -39,6 +75,7 @@ test('agent instructions work before installation, without creating a ledger', a
   await page.goto(new URL('agente/', origin).href)
   await expect(page.getByRole('heading', {level:1})).toContainText('Instala BABYLON 60')
   await page.getByLabel('Ordenador').check()
+  await page.locator('summary').click()
   await page.locator('#copy').click()
   const desktop = await page.evaluate(() => window.copied)
   expect(desktop).toContain('bash install.sh --install')
