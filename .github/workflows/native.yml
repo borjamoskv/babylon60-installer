@@ -2,7 +2,7 @@ name: Build ERIDU and inspection tools
 on:
   workflow_dispatch:
   push:
-    branches: [codex/eridu-full-platforms]
+    branches: [codex/eridu-full-platforms, codex/eridu-intel-mac]
     paths: ['full/native.py', 'full/main.rs', 'full/Cargo.lock', '.github/workflows/native.yml']
 permissions: {}
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, windows-11-arm, ubuntu-22.04, ubuntu-22.04-arm]
+        os: ${{ fromJSON(github.ref_name == 'codex/eridu-intel-mac' && '["macos-15-intel"]' || '["windows-2022", "windows-11-arm", "ubuntu-22.04", "ubuntu-22.04-arm", "macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env:
@@ -30,7 +30,18 @@ jobs:
         run: |
           rustup default stable
           rustc -vV
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            test "$(uname -m)" = x86_64
+            sw_vers
+            export MACOSX_DEPLOYMENT_TARGET=14.0
+          fi
           $PYTHON full/native.py
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            for binary in eridu-infer micro-axiom-0 anvil; do
+              lipo -verify_arch x86_64 "dist/native/$binary"
+              otool -L "dist/native/$binary"
+            done
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: native-${{ matrix.os }}
