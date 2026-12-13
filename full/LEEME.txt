@@ -1,0 +1,57 @@
+BABYLON-60    /    EDICIÓN COMPLETA                          5.1.0
+
+Extrae todo el ZIP en una carpeta de tu usuario. Conserva la carpeta después
+de instalar. Necesitarás Internet durante la primera instalación. Reserva
+al menos 15 GB libres para el motor, los modelos y los archivos temporales.
+
+  Windows  ·  Doble clic en Instalar-Windows.cmd
+  Linux    ·  Abre una terminal en la carpeta y ejecuta bash install.sh --serve
+
+Linux requiere glibc, Bash, curl, tar, gzip, sha256sum y zstd. En Windows
+el lanzador utiliza Windows PowerShell con una política temporal para ese
+proceso. En Windows 11 ARM64 se utiliza Python x64 y un motor ARM64.
+
+01   CORTEX  /  Tu historia empieza aquí
+
+Cuando esté listo el entorno, CORTEX creará el ledger y mostrará Génesis
+#000001 con su huella. Si ya hay actividad, conserva el historial. Esta
+edición comparte el ledger con la edición de terminal de tu mismo equipo.
+
+  Windows    %USERPROFILE%\.babylon60\mcp_ledger.db
+  Linux      ~/.babylon60/mcp_ledger.db
+
+Si ya usabas BABYLON_HOME, se respeta esa carpeta. Puedes reinstalar desde
+la misma carpeta tras una interrupción. Si falla la verificación del ledger,
+conserva el archivo y sus auxiliares antes de investigar el error.
+
+02   AXIOM-0  /  Anvil-Lang MIT  /  SHARUR  /  NEMESIS
+
+Se comprueban las herramientas y la persistencia en una base temporal.
+Los comandos micro-axiom-0, anvil, sharur-inventory y nemesis-verify están
+en .venv\Scripts en Windows o en .venv/bin en Linux. Conectar un cliente
+MCP es opcional. Para conectar Codex desde la carpeta de instalación, usa
+
+  PowerShell    .\.venv\Scripts\babylon60.exe setup --client codex
+  Linux         .venv/bin/babylon60 setup --client codex
+
+03   ERIDU  /  Inferencia local
+
+El instalador descarga y comprueba Ollama. Prepara Qwen3-VL 4B Instruct
+y Qwen3 Embedding 0.6B dentro de .babylon-runtime. El primer arranque puede
+tardar varios minutos. La instalación prueba una respuesta y un embedding
+antes de abrir el servicio local. Mantén la terminal abierta.
+
+  Panel         http://127.0.0.1:1234/hud
+  API local     http://127.0.0.1:1234/v1
+  Cerrar        Ctrl+C
+
+Para volver a abrir ERIDU con los modelos ya instalados, usa
+ERIDU-Windows.cmd en Windows o bash eridu.sh en Linux.
+Si el puerto está ocupado, ejecuta desde la carpeta de instalación
+
+  PowerShell    .\ERIDU-Windows.cmd --port 1235
+  Linux         bash eridu.sh --port 1235
+
+En ese caso, sustituye 1234 por 1235 en las direcciones anteriores.
+
+https://github.com/borjamoskv/babylon60-installer

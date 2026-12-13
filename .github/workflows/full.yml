@@ -1,0 +1,49 @@
+name: Full installation and real local inference
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/eridu-full-platforms]
+    paths: ['full/**', '.github/workflows/full.yml']
+permissions:
+  actions: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-11-arm, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      PYTHON: ${{ startsWith(matrix.os, 'windows') && 'python' || 'python3' }}
+      PYTHONUTF8: '1'
+    steps:
+      - name: Fetch public installer
+        shell: bash
+        run: |
+          git init -q
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -c core.autocrlf=false checkout --detach FETCH_HEAD
+      - name: Fetch native builds
+        if: github.event_name == 'push'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49148847595
+          pattern: native-*
+          path: binaries
+      - name: Assemble candidate
+        if: github.event_name == 'push'
+        shell: bash
+        run: $PYTHON full/build.py
+      - name: Download the published ZIP
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          mkdir -p dist
+          cd dist
+          curl -q -fsSLO "https://github.com/$GITHUB_REPOSITORY/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-Windows-Linux.zip"
+          sha256sum --check ../full/release.sha256
+      - name: Check Genesis, tools, local chat, embeddings and a second start
+        shell: bash
+        run: $PYTHON full/verify.py dist/*-full-Windows-Linux.zip

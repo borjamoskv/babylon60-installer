@@ -1,0 +1,22 @@
+{
+  "windows-arm64": {
+    "anvil.exe": "abbdc0b7ae2d86752ab3efc273ce339c815b5ed9426da64584d37785257bdecb",
+    "eridu-infer.exe": "b21d4daa6805cbacc63437c35e6d01233f410705f7648baf9698e096020b9f4a",
+    "micro-axiom-0.exe": "5203a58de19332ecf46f104ccf9d03dbf1d1ca64cfb2d65f35e284bf13b205b2"
+  },
+  "linux-arm64": {
+    "anvil": "3fdbf94029fdc3ef56cba723b53e66899b3a27c3d6275c6acedec04f3c9d6c3b",
+    "eridu-infer": "0d15cf3baab97ed742d07daaa9a382534d406bcf10c4c9e2b022bc0a2feab5b2",
+    "micro-axiom-0": "d03a7d2652500a3aaae180d437ae290414d869a86b7a1e0175197637924ec95f"
+  },
+  "windows-amd64": {
+    "anvil.exe": "fd0eacfa18dbdb1ae673dfc58dc2f7881233fd7f59273f206e4aeb928ac7e472",
+    "eridu-infer.exe": "ee63f080f28d7ed017bb613fce60b02ee9e2670a9fccc2a90d10b30f204e283e",
+    "micro-axiom-0.exe": "650b663ab0e14af14086cda8d6516a5f87e749fb41984bf32a24f36b2bbd06e7"
+  },
+  "linux-amd64": {
+    "anvil": "959967425b12fc7d305dfb529c24c8a5b4efef7b29eee1275cf56a77363da466",
+    "eridu-infer": "902cec8e5f49326e63846f8295de5f52a35d69e7eb7dac23ba9b9a9857a9d470",
+    "micro-axiom-0": "0caed8543ea609ea8e265c5a484f97ebccddaf9da2e211b86a22585edf2a44e2"
+  }
+}
