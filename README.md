@@ -8,7 +8,8 @@ cadena. Verás la fecha UTC y una huella calculada a partir de tu primer evento.
 | --- | --- | --- |
 | Windows x64 o Windows 11 ARM64 | [Edición completa con ERIDU][full] | Doble clic en `Instalar-Windows.cmd` |
 | Linux x86-64 o ARM64 con glibc | [Edición completa con ERIDU][full] | Ejecuta `bash install.sh --serve` |
-| macOS 14+ · Apple Silicon | [Edición completa con ERIDU][mac] | [Instala desde Terminal](#macos-con-apple-silicon) |
+| Mac Intel · macOS 14+ | [Edición completa con ERIDU][intel] | [Instala desde Terminal](#macos-con-intel-o-apple-silicon) |
+| macOS 14+ · Apple Silicon | [Edición completa con ERIDU][mac] | [Instala desde Terminal](#macos-con-intel-o-apple-silicon) |
 
 ## Tu primer evento
 
@@ -98,23 +99,44 @@ Compara el resultado con la [suma publicada][fullsum] antes de extraer el archiv
 
 <a id="instalar-en-un-paso"></a>
 
-## macOS con Apple Silicon
+<a id="macos-con-apple-silicon"></a>
+
+## macOS con Intel o Apple Silicon
 
 Instala **CORTEX PERSIST con su ledger SQLite**, **ERIDU** con inferencia local,
 el verificador **NEMESIS**, el REPL de **AXIOM-0**, la edición MIT de
-**Anvil-Lang** y el inventario de limpieza **SHARUR**. Requiere macOS 14 o
-posterior en un Mac con Apple Silicon.
-La primera instalación descarga unos 4 GB de modelos y dependencias.
+**Anvil-Lang** y el inventario de limpieza **SHARUR**. Requiere macOS 14 o posterior.
+En los Mac con procesador Intel, ERIDU genera las respuestas en la CPU.
+La primera instalación descarga unos 4 GB de modelos, Ollama y las dependencias.
+Reserva 15 GB libres para el entorno y los archivos temporales.
 
-Pega este bloque de una vez en Terminal, desde cualquier carpeta. Verifica
-la descarga, instala en `~/BABYLON-60-full.3` y arranca ERIDU.
+**Si ya usabas CORTEX**, conserva el mismo `BABYLON_HOME` si lo habías
+personalizado. La edición completa reconocerá tu ledger al instalarse.
+
+Pega el bloque en Terminal. Detecta el procesador del Mac, verifica la
+descarga, instala en `~/BABYLON-60-full.3` y arranca ERIDU.
 
 ```bash
 bash <<'BABYLON_INSTALL'
 set -euo pipefail
 
 release='https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3'
-asset='Babylon60-v5.1.0-full-macOS-arm64.zip'
+if [ "$(uname -s)" != Darwin ]; then
+    echo 'Este instalador es para macOS.' >&2
+    exit 1
+fi
+if [ "$(uname -m)" = arm64 ] || [ "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
+    asset='Babylon60-v5.1.0-full-macOS-arm64.zip'
+    pinned='31012c21a12009a84eb4b479137b7bb35950fc4e2953fe37c155904f1b5a85ea'
+    architecture=arm64
+elif [ "$(uname -m)" = x86_64 ]; then
+    asset='Babylon60-v5.1.0-full-macOS-x86_64.zip'
+    pinned='867eaa9267b0cdfe7f3648e339c46ed630545c639cc8173d1f2bbc4d7cdf500f'
+    architecture=x86_64
+else
+    echo 'Procesador no reconocido.' >&2
+    exit 1
+fi
 destination="$HOME/BABYLON-60-full.3"
 if [ -e "$destination" ] || [ -L "$destination" ]; then
     printf 'La carpeta ya existe: %s\n' "$destination" >&2
@@ -130,23 +152,34 @@ curl -q --proto '=https' --fail --location --silent --show-error \
 read -r expected < "$stage/checksum"
 actual=$(shasum -a 256 "$stage/$asset")
 actual=${actual%% *}
-if [ "$expected" != '31012c21a12009a84eb4b479137b7bb35950fc4e2953fe37c155904f1b5a85ea' ] || [ "$actual" != "$expected" ]; then
+if [ "$expected" != "$pinned" ] || [ "$actual" != "$expected" ]; then
     echo 'La suma SHA-256 del instalador no coincide.' >&2
     exit 1
 fi
 
 mkdir "$destination"
 ditto -x -k "$stage/$asset" "$destination"
-bash "$destination/install.sh" --profile full --serve --port "${BABYLON_ERIDU_PORT:-1234}"
+/usr/bin/arch "-$architecture" /bin/bash "$destination/install.sh" --profile full --serve --port "${BABYLON_ERIDU_PORT:-1234}"
 BABYLON_INSTALL
 ```
 
-Mientras la terminal siga abierta, ERIDU atiende en `http://127.0.0.1:1234/v1`.
+Mantén abierta la terminal para usar el [panel de ERIDU](http://127.0.0.1:1234/hud)
+y la API local en `http://127.0.0.1:1234/v1`. Pulsa Ctrl+C para cerrar el servicio.
 Si ese puerto está ocupado, ejecuta `export BABYLON_ERIDU_PORT=1235` antes de pegar el bloque.
 
-También puedes descargar el [ZIP para macOS][mac], descomprimirlo y
-ejecutar `bash install.sh --profile full --serve` desde esa carpeta. El ZIP
-incluye la guía de uso y la configuración opcional de clientes MCP.
+Para instalar desde Finder, abre **Acerca de este Mac** en el menú Apple y
+elige el archivo que corresponda a tu procesador.
+
+- **Intel** · [Descargar el ZIP de Mac Intel][intel] · [SHA-256][intel-sum]
+- **Apple Silicon** · [Descargar el ZIP para chips de la serie M][mac] · [SHA-256][mac-sum]
+
+Extrae todo el archivo. Abre Terminal en la carpeta extraída y ejecuta
+`bash install.sh --profile full --serve`. Cuando termine la instalación,
+puedes volver a abrir ERIDU con este comando desde esa carpeta.
+
+```bash
+.venv/bin/python -I -X utf8 scripts/install_full.py serve --port "${BABYLON_ERIDU_PORT:-1234}"
+```
 
 ### Reanudar una instalación
 
@@ -177,3 +210,6 @@ Puedes ejecutar estos comandos desde la carpeta de instalación.
 [mac]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-arm64.zip
 [full]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-Windows-Linux.zip
 [fullsum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-Windows-Linux.zip.sha256
+[intel]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-x86_64.zip
+[intel-sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-x86_64.zip.sha256
+[mac-sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-arm64.zip.sha256
