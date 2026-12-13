@@ -1,11 +1,7 @@
 name: Full installation and real local inference
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/eridu-full-platforms]
-    paths: ['full/**', '.github/workflows/full.yml']
-permissions:
-  actions: read
+permissions: {}
 jobs:
   install:
     strategy:
@@ -24,20 +20,7 @@ jobs:
           git init -q
           git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
           git -c core.autocrlf=false checkout --detach FETCH_HEAD
-      - name: Fetch native builds
-        if: github.event_name == 'push'
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49148847595
-          pattern: native-*
-          path: binaries
-      - name: Assemble candidate
-        if: github.event_name == 'push'
-        shell: bash
-        run: $PYTHON full/build.py
       - name: Download the published ZIP
-        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           mkdir -p dist

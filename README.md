@@ -6,8 +6,8 @@ cadena. Verás la fecha UTC y una huella calculada a partir de tu primer evento.
 
 | Sistema | Descarga | Primer paso tras extraer el ZIP |
 | --- | --- | --- |
-| Windows x64 o Windows 11 ARM64 | [CORTEX · CLI y MCP][portable] | Doble clic en `Instalar-Windows.cmd` |
-| Linux x86-64 o ARM64 con glibc | [CORTEX · CLI y MCP][portable] | Ejecuta `bash install.sh` en la carpeta |
+| Windows x64 o Windows 11 ARM64 | [Edición completa con ERIDU][full] | Doble clic en `Instalar-Windows.cmd` |
+| Linux x86-64 o ARM64 con glibc | [Edición completa con ERIDU][full] | Ejecuta `bash install.sh --serve` |
 | macOS 14+ · Apple Silicon | [Edición completa con ERIDU][mac] | [Instala desde Terminal](#macos-con-apple-silicon) |
 
 ## Tu primer evento
@@ -24,44 +24,74 @@ detiene el proceso. Puedes elegir otro directorio con `BABYLON_HOME`.
 
 ## Windows y Linux
 
-[Descarga el ZIP para Windows y Linux][portable] y extrae **todo** su
-contenido en una carpeta de tu usuario. Conserva la carpeta después de
-instalar. Necesitarás conexión a Internet para preparar Python 3.12 y las
-dependencias. Si falta `uv`, el instalador descarga una copia temporal,
-comprueba su SHA-256 y la elimina al terminar de preparar el entorno.
+[Descarga la edición completa para Windows y Linux][full] y extrae **todo**
+el ZIP en una carpeta de tu usuario. Conserva la carpeta después de instalar.
+Si ya tienes la edición de terminal, extrae esta edición en otra carpeta.
+CORTEX reutiliza el ledger de tu usuario. Si elegiste un `BABYLON_HOME`
+personalizado, mantenlo al instalar.
+
+Reserva **15 GB libres** para la descarga, los modelos y los archivos temporales.
+La primera instalación necesita Internet. Prepara Python 3.12 y las dependencias,
+registra o verifica Génesis y prueba las herramientas locales. Después descarga
+Ollama y unos 4 GB de modelos. El instalador comprueba el SHA-256 de los
+ejecutables incluidos y del archivo de Ollama antes de utilizarlos.
 
 ### Windows
 
-Haz doble clic en `Instalar-Windows.cmd`. El lanzador usa Windows PowerShell
+Haz doble clic en **`Instalar-Windows.cmd`**. El lanzador abre Windows PowerShell
 con una política de ejecución temporal para ese proceso. En Windows 11 ARM64
-usa Python x64 por compatibilidad con las dependencias. Cuando termine la
-instalación podrás cerrar la ventana. Para consultar los comandos, abre
-PowerShell en esa carpeta y ejecuta `.\.venv\Scripts\babylon60.exe --help`.
+usa Python x64 y ejecutables ARM64 para ERIDU, Ollama, AXIOM-0 y Anvil.
 
 ### Linux
 
-Abre una terminal en la carpeta extraída. Necesitas Bash, curl, tar, gzip
-y sha256sum. Ejecuta este comando para instalar.
+Necesitas Bash, curl, tar, gzip, sha256sum y zstd. Abre una terminal en la
+carpeta extraída y ejecuta el instalador.
 
 ```bash
-bash install.sh
+bash install.sh --profile full --serve
 ```
 
-Después puedes consultar los comandos con `.venv/bin/babylon60 --help`.
+### Primer arranque de ERIDU
 
-En ambos sistemas, conectar Codex u otro cliente MCP es opcional. Para
-conectar Codex, sustituye `--help` por `setup --client codex`. Esta edición
-de terminal funciona sin descargar los modelos de ERIDU.
+El instalador prueba una respuesta de **Qwen3-VL 4B Instruct** y un vector
+de **Qwen3 Embedding 0.6B**. Cuando aparezcan las direcciones siguientes,
+mantén abierta la terminal. Puedes cerrar ERIDU con Ctrl+C.
+
+- **Panel local** · [Abrir ERIDU](http://127.0.0.1:1234/hud)
+- **API compatible con OpenAI** · `http://127.0.0.1:1234/v1`
+
+Para abrirlo de nuevo con los modelos guardados en `.babylon-runtime`,
+haz doble clic en `ERIDU-Windows.cmd` o usa `bash eridu.sh` en Linux.
+Si el puerto está ocupado, usa `.\ERIDU-Windows.cmd --port 1235` en
+PowerShell o `bash eridu.sh --port 1235` en Linux y abre el panel en el 1235.
+
+### Herramientas incluidas
+
+Desde la carpeta de instalación puedes abrir un REPL de AXIOM-0, comprobar
+tipos y consultar el AST con Anvil-Lang MIT, verificar evidencias y obtener
+un inventario de archivos generados sin borrarlos. Conectar Codex es opcional.
+
+| Herramienta | Windows · PowerShell | Linux · Bash |
+| --- | --- | --- |
+| AXIOM-0 | `.\.venv\Scripts\micro-axiom-0.exe` | `.venv/bin/micro-axiom-0` |
+| Anvil-Lang | `.\.venv\Scripts\anvil.exe check archivo.anv` | `.venv/bin/anvil check archivo.anv` |
+| NEMESIS | `.\.venv\Scripts\nemesis-verify.exe --pack carpeta` | `.venv/bin/nemesis-verify --pack carpeta` |
+| SHARUR | `.\.venv\Scripts\sharur-inventory.cmd carpeta` | `.venv/bin/sharur-inventory carpeta` |
+| CORTEX MCP | `.\.venv\Scripts\babylon60.exe setup --client codex` | `.venv/bin/babylon60 setup --client codex` |
+
+Si solo necesitas la CLI y MCP, también puedes descargar la
+[edición de terminal][portable] y su [suma SHA-256][sum]. Incluye Génesis
+y omite la descarga de los modelos.
 
 <details>
-<summary>Verificar la descarga de Windows y Linux</summary>
+<summary>Verificar la edición completa de Windows y Linux</summary>
 
-En PowerShell usa `Get-FileHash .\Babylon60-v5.1.0-Genesis-Windows-Linux.zip`.
-En Linux usa `sha256sum Babylon60-v5.1.0-Genesis-Windows-Linux.zip`.
-Compara el resultado con la [suma publicada][sum] antes de extraer el archivo.
+En PowerShell usa `Get-FileHash .\Babylon60-v5.1.0-full-Windows-Linux.zip`.
+En Linux usa `sha256sum Babylon60-v5.1.0-full-Windows-Linux.zip`.
+Compara el resultado con la [suma publicada][fullsum] antes de extraer el archivo.
 
 ```text
-57a2b6e6d3c0d5c4d6d375e4f5d0431c23b1def6e4598d66737e703816f2d09b
+690ca89578637d1bc8b4750ba4426b6280396ab017d2ed9589017104fe7d39ee
 ```
 
 </details>
@@ -145,3 +175,5 @@ Puedes ejecutar estos comandos desde la carpeta de instalación.
 [portable]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip
 [sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip.sha256
 [mac]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-arm64.zip
+[full]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-Windows-Linux.zip
+[fullsum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-Windows-Linux.zip.sha256
