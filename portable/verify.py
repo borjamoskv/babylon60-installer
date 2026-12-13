@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import tempfile
@@ -13,12 +14,27 @@ from pathlib import Path
 from zipfile import ZipFile
 
 
-def verify(archive, root):
+def verify(archive, root, *, clean_profile=False):
     windows = os.name == "nt"
     install = root / "BABYLON 60"
     home = root / "local state"
-    ledger = home / "mcp_ledger.db"
     env = dict(os.environ, BABYLON_HOME=str(home), CI="1", LC_ALL="C", NO_COLOR="1")
+    if clean_profile:
+        profile = root / "new user"
+        profile.mkdir()
+        home = profile / ".babylon60"
+        env.pop("BABYLON_HOME")
+        env["USERPROFILE" if windows else "HOME"] = str(profile)
+        if windows:
+            system = Path(env["SYSTEMROOT"]) / "System32"
+            env["PATH"] = os.pathsep.join(
+                [str(system), str(system / "WindowsPowerShell" / "v1.0")]
+            )
+        else:
+            env["PATH"] = "/usr/bin:/bin"
+        assert not shutil.which("uv", path=env["PATH"])
+        print("Testing the default ledger path with no uv on PATH.", flush=True)
+    ledger = home / "mcp_ledger.db"
     with ZipFile(archive) as bundle:
         bundle.extractall(install)
     venv = install / ".venv"
@@ -51,6 +67,7 @@ def verify(archive, root):
     assert not home.exists() and not venv.exists()
     first = run(command)
     assert ledger.is_file() and b"#000001" in first
+    assert not list(install.glob(".uv-stage*"))
     with closing(sqlite3.connect(ledger)) as db:
         (row,) = db.execute(
             "SELECT seq, event_type, payload_json, timestamp, entry_hash FROM cortex_ledger"
@@ -86,7 +103,8 @@ def verify(archive, root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--clean-profile", action="store_true")
     parser.add_argument("archive", type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temp:
-        verify(args.archive, Path(temp))
+        verify(args.archive, Path(temp), clean_profile=args.clean_profile)

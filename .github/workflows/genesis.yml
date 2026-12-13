@@ -31,3 +31,6 @@ jobs:
       - name: Verify the native installer and read back the ledger
         shell: bash
         run: $PYTHON portable/verify.py dist/*-Genesis-Windows-Linux.zip
+      - name: Test a fresh user profile without uv on PATH
+        shell: bash
+        run: $PYTHON portable/verify.py --clean-profile dist/*-Genesis-Windows-Linux.zip
