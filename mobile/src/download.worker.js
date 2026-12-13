@@ -27,10 +27,15 @@ self.onmessage = async ({data}) => {
         for (;;) {
           const {value, done} = await reader.read()
           if (done) break
-          if (offset + value.length > file.size || writer.write(value, {at: offset}) !== value.length)
-            throw Error('No se pudo guardar el modelo. Comprueba el espacio disponible.')
+          if (offset + value.length > file.size) throw Error('El modelo excede el tamaño previsto.')
+          let start = 0
+          while (start < value.length) {
+            const written = writer.write(value.subarray(start), {at: offset})
+            if (!written) throw Error('Sin espacio para el modelo tras ' + offset + ' bytes. Libera espacio o usa el modelo ligero.')
+            start += written
+            offset += written
+          }
           digest.update(value)
-          offset += value.length
           if (performance.now() - last > 200) {
             postMessage({bytes: bytes + offset})
             last = performance.now()

@@ -1,5 +1,25 @@
-import { test, expect } from '@playwright/test'
+import { test as base, expect } from '@playwright/test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { preview } from 'vite'
+
+// An installed web app has a persistent profile. Incognito OPFS has a much
+// smaller quota and does not model writing a 2.5 GB GGUF file to disk.
+const test = base.extend({
+  context: async ({playwright, browserName}, use) => {
+    const path = await mkdtemp(join(tmpdir(), 'b60-mobile-'))
+    const context = await playwright[browserName].launchPersistentContext(path, {
+      headless:true, viewport:{width:375,height:812}, isMobile:true, hasTouch:true
+    })
+    try { await use(context) }
+    finally {
+      await context.close()
+      await rm(path, {recursive:true,force:true})
+    }
+  }
+})
+test.setTimeout(100000)
 
 let server, origin = process.env.B60_URL
 test.beforeAll(async () => {
@@ -8,16 +28,16 @@ test.beforeAll(async () => {
   origin = server.resolvedUrls.local[0]
 })
 test.afterAll(async () => { await server?.close() })
-test.use({viewport:{width:375,height:812}, isMobile:true, hasTouch:true})
 test.beforeEach(async ({page}) => {
   page.on('pageerror', e => console.error(e.message))
   await page.goto(origin)
   await expect(page.locator('#count')).toHaveText('1 evento →', {timeout:30000})
   await expect(page.locator('#offline')).toContainText('lista sin conexión', {timeout:60000})
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {timeout:15000})
+  const quota = await page.evaluate(async () => (await navigator.storage.estimate()).quota)
+  console.log('Storage quota', quota, await page.locator('#state').textContent())
 })
 test('Genesis, note, reopen offline, verify and run the compiled tools', async ({page,context}) => {
-  test.setTimeout(100000)
   const hash = await page.locator('#fingerprint').textContent()
   await page.locator('#install').click()
   if (await page.locator('dialog').isVisible()) await page.locator('dialog button').click()
@@ -50,10 +70,11 @@ test('Genesis, note, reopen offline, verify and run the compiled tools', async (
 })
 
 test('incomplete model cannot become ready', async ({page}) => {
-  await page.route('https://huggingface.co/**', route => route.fulfill({
+  await page.context().route('https://huggingface.co/**', route => route.fulfill({
     headers:{'Access-Control-Allow-Origin':'*'},body:'GGUF'
   }))
   await page.locator('#start').click()
+  await expect(page.locator('#prepare')).toBeVisible({timeout:10000})
   await page.locator('#prepare').click()
   await expect(page.locator('#state')).toContainText('SHA-256 del archivo', {timeout:15000})
   await expect(page.locator('#chat')).toBeHidden()
@@ -65,8 +86,13 @@ for (const key of (process.env.B60_MODELS || '').split(',').filter(Boolean)) {
     page.on('console', m => { if (m.type() === 'error') console.log(m.text().split('?')[0].slice(0,200)) })
     await page.locator('#start').click()
     await page.locator('#model').selectOption(key)
+    await expect(page.locator('#prepare')).toBeVisible({timeout:10000})
     await page.locator('#prepare').click()
-    await expect(page.locator('#progress')).toBeHidden({timeout:900000})
+    const report = setInterval(async () => {
+      console.log(key, await page.locator('#state').textContent().catch(() => 'closed'))
+    }, 30000)
+    try { await expect(page.locator('#progress')).toBeHidden({timeout:600000}) }
+    finally { clearInterval(report) }
     console.log(key, await page.locator('#state').textContent())
     await expect(page.locator('#chat')).toBeVisible()
     await context.setOffline(true)

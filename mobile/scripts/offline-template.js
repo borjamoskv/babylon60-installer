@@ -2,8 +2,22 @@ const prefix = 'babylon60:' + self.registration.scope + ':'
 const cache = prefix + '__REVISION__'
 const assets = __FILES__
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cache).then(store => store.addAll(assets.map(path =>
-    new Request(new URL(path, self.registration.scope), {cache: 'reload'})))))
+  event.waitUntil((async () => {
+    const store = await caches.open(cache)
+    // Keep at most one WebAssembly download in memory. Some mobile browsers
+    // fail to spool large response bodies to their temporary blob storage.
+    for (const path of assets) {
+      const url = new URL(path, self.registration.scope)
+      const response = await fetch(url, {cache:'reload'})
+      if (!response.ok) throw Error('HTTP ' + response.status + ' · ' + path)
+      if (path.endsWith('.wasm')) {
+        const headers = new Headers({'Content-Type':'application/wasm'})
+        await store.put(url, new Response(await response.arrayBuffer(), {headers}))
+      } else {
+        await store.put(url, response)
+      }
+    }
+  })())
 })
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
