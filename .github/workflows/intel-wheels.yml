@@ -1,0 +1,25 @@
+name: Build macOS Intel Python wheels
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/eridu-intel-mac]
+    paths: ['intel/wheels.sh', '.github/workflows/intel-wheels.yml']
+permissions: {}
+jobs:
+  wheels:
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - name: Fetch public installer
+        run: |
+          git init -q
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Build and verify the locked packages for Python 3.12
+        run: bash intel/wheels.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-intel-wheels
+          path: dist/wheels
+          if-no-files-found: error
+          retention-days: 7
