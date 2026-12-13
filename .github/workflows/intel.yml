@@ -1,0 +1,52 @@
+name: Intel Mac installation and local inference
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/eridu-intel-mac]
+    paths: ['intel/build.py', 'intel/inputs.json', 'intel/verify.py', 'intel/install.sh', 'intel/eridu.sh', 'intel/LEEME.txt', '.github/workflows/intel.yml']
+permissions:
+  actions: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - name: Fetch public installer
+        run: |
+          test "$(uname -m)" = x86_64
+          sw_vers
+          git init -q
+          git fetch --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Fetch verified native programs
+        if: github.event_name == 'push'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49151949001
+          name: native-macos-15-intel
+          path: binaries
+      - name: Fetch verified Python wheels
+        if: github.event_name == 'push'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49151948901
+          name: macos-intel-wheels
+          path: wheels
+      - name: Assemble candidate
+        if: github.event_name == 'push'
+        run: python3 intel/build.py
+      - name: Check published download
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p dist
+          cd dist
+          curl -q --proto '=https' -fsSLO "https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-x86_64.zip"
+          shasum -a 256 -c ../intel/release.sha256
+      - name: Test Intel Genesis, local chat, embeddings, HUD and restart
+        run: python3 -u intel/verify.py dist/*-macOS-x86_64.zip

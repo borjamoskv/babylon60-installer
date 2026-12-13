@@ -1,0 +1,12 @@
+{
+  "native": {
+    "anvil": "36618e134d21181b1c31a2a8e1d908ea3f168e345eac7e841421340d929e62a3",
+    "eridu-infer": "c1c278cf82015b9982266b9c6e3dc04f02edac9348e26068d7bb1a55a2974b61",
+    "micro-axiom-0": "c8c8e39b5c3f0ae59deaa7ac6a8ff164e15c05f31c02094ecaa8073284a6da33"
+  },
+  "wheels": {
+    "cbor2-6.3.0-cp312-cp312-macosx_14_0_x86_64.whl": "63670023b328ff89d1d34e3677ee8758805b44fba75262c296d7fedcb98c35ef",
+    "cryptography-50.0.2-cp312-abi3-macosx_14_0_x86_64.whl": "ec79ffa7e517e010ad0403cfe05589ac44295398b917bca6e4eb9b981aebcc77",
+    "OPENSSL-LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+  }
+}

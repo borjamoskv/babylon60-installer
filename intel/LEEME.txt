@@ -1,0 +1,39 @@
+BABYLON-60    /    EDICIÓN COMPLETA PARA MAC INTEL              5.1.0
+
+Extrae todo el ZIP en una carpeta nueva de tu usuario. Conserva la carpeta
+después de instalar. Abre Terminal en esa carpeta y ejecuta
+
+    bash install.sh --profile full --serve
+
+La primera instalación necesita Internet. Reserva 15 GB libres para el
+entorno, Ollama, los modelos y los archivos temporales. En Intel la inferencia
+se ejecuta en la CPU. El primer arranque puede tardar varios minutos.
+
+01   CORTEX  /  Tu historia empieza aquí
+
+Cuando esté listo el entorno, CORTEX creará el ledger y mostrará Génesis
+#000001 con su huella. Si ya hay actividad, conserva el historial. El ledger
+se guarda en ~/.babylon60/mcp_ledger.db o en el directorio BABYLON_HOME.
+Si falla la verificación, conserva la base y sus archivos auxiliares.
+
+02   AXIOM-0  /  Anvil-Lang MIT  /  SHARUR  /  NEMESIS
+
+Los comandos micro-axiom-0, anvil, sharur-inventory y nemesis-verify
+están en .venv/bin. El inventario de SHARUR es de solo lectura.
+Puedes conectar Codex con .venv/bin/babylon60 setup --client codex.
+
+03   ERIDU  /  Inferencia local con Ollama
+
+Se preparan Qwen3-VL 4B Instruct y Qwen3 Embedding 0.6B dentro de
+.babylon-runtime. El instalador comprueba que funcionan los dos modelos.
+Si se corta la descarga, repite el comando de instalación en la misma carpeta.
+
+    Panel       http://127.0.0.1:1234/hud
+    API local   http://127.0.0.1:1234/v1
+
+Mantén la terminal abierta. Para cerrar el servicio pulsa Ctrl+C.
+La próxima vez basta con ejecutar bash eridu.sh.
+Si el puerto está ocupado, usa bash eridu.sh --port 1235 y sustituye
+1234 por 1235 en las direcciones anteriores.
+
+https://github.com/borjamoskv/babylon60-installer
