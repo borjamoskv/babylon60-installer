@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Registra tu primer evento y conversa con ERIDU en tu dispositivo.">
+  <title>BABYLON 60</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="apple-touch-icon" href="./icon180.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header><div class="brand"><img src="./mark.svg" width="38" height="38" alt="">BABYLON <b>60</b></div>
+    <button class="outline small" id="install">Instalar <i data-icon="save"></i></button>
+  </header>
+  <noscript>Activa JavaScript para crear tu ledger en este dispositivo.</noscript>
+  <main>
+    <p id="boot" role="status">Abriendo tu ledger y verificando Génesis…</p>
+    <section id="home" hidden>
+      <p class="label"><span class="dot"></span> CORTEX · En este dispositivo</p>
+      <h1 id="welcome">Tu historia empieza aquí.</h1>
+      <article id="receipt">
+        <canvas id="seal" width="1000" height="380" aria-hidden="true"></canvas>
+        <div class="inside">
+          <div class="line"><strong>Génesis</strong><span class="badge">#000001</span></div>
+          <div id="stamp"></div>
+          <button id="copy" aria-label="Copiar huella completa de Génesis"><code id="fingerprint"></code><i data-icon="copy"></i></button>
+        </div>
+      </article>
+      <div class="line summary"><span><i data-icon="check"></i> Cadena verificada</span><button class="link" data-go="ledger" id="count"></button></div>
+      <article class="card launch">
+        <div class="line"><h2>ERIDU</h2><i data-icon="star"></i></div>
+        <p>Habla con tu IA local. Tus mensajes y tus imágenes se quedan en el dispositivo.</p>
+        <button data-go="eridu" id="start">Preparar ERIDU <i data-icon="arrow"></i></button>
+      </article>
+      <p class="hint" id="offline" role="status">Preparando el acceso sin conexión…</p>
+      <p class="hint" id="ios" hidden>En iPhone, instala la app desde Safari y ábrela desde su icono antes de guardar notas. Puede tener un ledger distinto.</p>
+    </section>
+    <section id="eridu" hidden>
+      <p class="label">ERIDU · Inferencia local</p>
+      <h1>Tu IA privada.</h1>
+      <article class="card">
+        <label for="model">Modelo</label>
+        <select id="model"></select>
+        <p id="detail"></p>
+        <progress value="0" max="1" id="progress" hidden></progress>
+        <div class="actions">
+          <button id="prepare">Descargar</button>
+          <button id="stop" class="outline" hidden>Detener</button>
+          <button id="remove" class="link" hidden>Quitar modelo</button>
+        </div>
+        <p id="state" class="hint" role="status"></p>
+      </article>
+      <div id="chat" hidden>
+        <div id="thread" role="log"></div>
+        <form id="send">
+          <label for="prompt" id="ask">Mensaje</label>
+          <textarea id="prompt" rows="3" required maxlength="1024" placeholder="Escribe aquí…"></textarea>
+          <label id="photo" hidden>Imagen opcional<input type="file" id="image" accept="image/*"></label>
+          <div class="actions"><button id="submit">Enviar</button><button type="button" class="link" id="clear">Vaciar sesión</button></div>
+        </form>
+        <p class="hint">La sesión se borra al salir o cambiar de modelo. ERIDU puede equivocarse.</p>
+      </div>
+    </section>
+    <section id="ledger" hidden>
+      <p class="label">CORTEX · SQLite</p>
+      <h1>Tu ledger.</h1>
+      <div class="actions">
+        <button class="outline" id="verify">Verificar <i data-icon="check"></i></button>
+        <button class="outline" id="export">Exportar .db <i data-icon="save"></i></button>
+      </div>
+      <p class="hint">Las entradas quedan registradas. Guarda una copia antes de borrar los datos del navegador o desinstalar. La base local y su copia se guardan sin cifrar.</p>
+      <form class="card" id="note">
+        <label for="text">Nueva nota</label>
+        <textarea required id="text" rows="3" maxlength="4000" placeholder="¿Qué quieres recordar?"></textarea>
+        <button>Registrar evento</button>
+      </form>
+      <h2>Últimos eventos</h2><ol id="events"></ol>
+      <button class="link" id="more" hidden>Ver más</button>
+    </section>
+    <section id="tools" hidden>
+      <p class="label">Laboratorio · WebAssembly</p>
+      <h1>Herramientas.</h1>
+      <article class="card">
+        <label for="tool">Herramienta</label>
+        <select id="tool">
+          <option value="axiom">AXIOM-0 · Evaluar</option>
+          <option value="anvil">Anvil · Tipos y AST</option>
+          <option value="nemesis">NEMESIS · Verificar paquete</option>
+          <option value="sharur">SHARUR · Inventario</option>
+        </select>
+        <label id="program">Código<textarea id="source" rows="7" spellcheck="false" autocapitalize="off"></textarea></label>
+        <div id="picker" hidden>
+          <p>Elige una carpeta o varios archivos. Se leen localmente y se conservan intactos.</p>
+          <label>Carpeta<input id="directory" type="file" multiple webkitdirectory></label>
+          <label>Archivos<input id="files" type="file" multiple></label>
+        </div>
+        <button id="run">Ejecutar</button>
+        <pre id="result" role="status"></pre>
+      </article>
+      <div class="hint">BABYLON 60 · Edición web 5.1.0 · <a href="./NOTICE.txt">Licencias</a> · <a href="./tools/LICENSES.txt">Rust</a></div>
+    </section>
+  </main>
+  <nav aria-label="Secciones" hidden>
+    <button data-go="home"><i data-icon="home"></i>Inicio</button>
+    <button data-go="eridu"><i data-icon="star"></i>ERIDU</button>
+    <button data-go="ledger"><i data-icon="book"></i>Ledger</button>
+    <button data-go="tools"><i data-icon="tools"></i>Herramientas</button>
+  </nav>
+  <dialog id="guide">
+    <h2>Instala BABYLON 60</h2>
+    <p><b>iPhone y iPad</b><br>En Safari, toca Compartir y luego Añadir a pantalla de inicio. Activa «Abrir como app web» si aparece.</p>
+    <p><b>Android</b><br>En Chrome abre el menú ⋮ y elige Añadir a pantalla de inicio e Instalar.</p>
+    <p>Ábrela desde el icono. Cada espacio de almacenamiento conserva su propio Génesis. Exporta el ledger si ya tienes notas en otra sesión.</p>
+    <form method="dialog"><button>Cerrar</button></form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
