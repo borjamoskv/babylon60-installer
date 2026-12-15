@@ -26,3 +26,19 @@ selecciona **Full installation and real local inference** y **Run workflow**.
 Cada trabajo descarga el ZIP publicado, compara su SHA-256, instala las
 herramientas y los modelos en una carpeta temporal, comprueba el evento
 inicial y vuelve a arrancar el servicio con los modelos locales.
+
+## Verificar los modelos de escritorio
+
+En los nuevos paquetes para Windows, Linux y Mac Intel, [model_pins.py](model_pins.py)
+comprueba los manifiestos de Ollama y vuelve a calcular el SHA-256 de cada
+archivo antes de arrancar ERIDU, incluso sin red. Incluye la configuración, los
+pesos de ambos modelos, el proyector de visión y las capas auxiliares. Leer los
+archivos añade tiempo al arranque. Si cambia un modelo, la instalación se detiene
+y conserva los datos para su revisión.
+
+Para actualizar los valores, contrasta los manifiestos de
+[visión](https://registry.ollama.ai/v2/library/qwen3-vl/manifests/4b-instruct) y
+[embeddings](https://registry.ollama.ai/v2/library/qwen3-embedding/manifests/0.6b)
+con los archivos descargados en un entorno limpio. Revisa los cambios de modelo
+y licencia antes de aprobarlos y vuelve a probar la instalación y el arranque sin red.
+Los ZIP ya publicados en `v5.1.0-full.3` mantienen su contenido original.
