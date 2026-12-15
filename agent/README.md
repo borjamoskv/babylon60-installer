@@ -12,7 +12,7 @@ Un chat que carece de acceso al equipo guía al usuario. En dispositivos móvile
 
 La [petición para ordenador](../mobile/public/agente/ordenador.txt) incluye los enlaces a una revisión concreta de los dos lanzadores y sus huellas SHA-256. El agente debe comparar el archivo local con la huella antes de ejecutarlo. Un entorno de código alojado en la nube no instala software en el ordenador del usuario.
 
-Cada lanzador selecciona el ZIP público de la versión `v5.1.0-full.3`, comprueba su SHA-256 antes de extraerlo y delega en el instalador oficial con el perfil completo. Se necesitan unos 15 GB libres y conexión a Internet. Para Linux hacen falta Bash, glibc, curl, unzip, sha256sum, tar, gzip y zstd. Para Windows se necesitan PowerShell y curl.exe.
+Cada lanzador selecciona el ZIP público de la versión `v5.1.0-full.3`, comprueba su SHA-256 antes de extraerlo y actualiza los scripts en la copia extraída con revisiones concretas de este repositorio. Antes de usarlos comprueba cada SHA-256. El lanzador instala uv 0.12.0 de forma temporal y verifica los archivos de los dos modelos al iniciar ERIDU. Se necesitan unos 15 GB libres y conexión a Internet. Para Linux hacen falta Bash, glibc, curl, unzip, sha256sum, tar, gzip y zstd. Para Windows se necesitan PowerShell y curl.exe.
 
 | Sistema | Comprobación temporal | Instalación completa |
 | --- | --- | --- |
@@ -21,7 +21,31 @@ Cada lanzador selecciona el ZIP público de la versión `v5.1.0-full.3`, comprue
 
 La comprobación descarga el ZIP y prueba el plan en una carpeta temporal. Devuelve `CHECK_OK`. La instalación crea `BABYLON-60-full.3` en la carpeta personal y devuelve `INSTALL_OK` tras ejecutar el instalador. Conserva el valor de `BABYLON_HOME` y los datos de CORTEX. Si el directorio de instalación ya existe, el lanzador se detiene antes de descargar o sobrescribir archivos.
 
-Si se interrumpe una instalación, comprueba el origen de la carpeta existente. Para reanudar una instalación de confianza, ejecuta el instalador **dentro de la carpeta extraída** con `bash install.sh --profile full` o `.\install.ps1 -Profile full`. Un historial existente conserva su primer evento.
+## Si la instalación falla
+
+Si el lanzador detecta un fallo después de crear su carpeta, aparta la copia
+incompleta en una ruta que comienza por `.babylon60-failed` y muestra su ubicación.
+Revisa los registros antes de reintentar. Un corte de corriente puede dejar la
+carpeta en su sitio. En ese caso consérvala y comprueba su origen antes de moverla.
+Los eventos de CORTEX ya persistidos permanecen en el historial.
+
+## Desinstalar y conservar una copia
+
+Cierra ERIDU y los clientes que usen esta instalación. Desde fuera de la carpeta
+de la aplicación, usa el mismo lanzador verificado que descargaste para instalar.
+
+| Sistema | Comando |
+| --- | --- |
+| macOS y Linux | `bash install.sh --uninstall` |
+| Windows | `.\install.ps1 -Uninstall` |
+
+El comando solo retira instalaciones que este lanzador marcó como completas.
+Rechaza carpetas ajenas, enlaces y versiones anteriores sin marca. Mueve la
+carpeta a la ruta de respaldo indicada en la salida. Esta operación es reversible
+y **no libera el espacio del respaldo**. Para restaurarla, devuelve la carpeta
+indicada a `BABYLON-60-full.3` en tu carpeta personal si ese destino sigue libre.
+Conserva el directorio de datos externo, los modelos en el respaldo y la
+configuración de clientes. Mantén `BABYLON_HOME` fuera de la aplicación.
 
 ## Resultado que debe comunicar el agente
 
