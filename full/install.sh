@@ -26,7 +26,8 @@ case "$profile" in
     *) echo "Unknown profile: $profile" >&2; exit 2 ;;
 esac
 if ! [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] || ((port > 65535)); then echo "Invalid port" >&2; exit 2; fi
-bash install-cortex.sh "${args[@]}"
+# Bash 3.2 and 4.3 treat an empty array as unset under set -u.
+bash install-cortex.sh ${args[@]+"${args[@]}"}
 if [[ "$profile" == terminal-mcp ]]; then exit 0; fi
 if ((dry)); then
     echo "Plan: AXIOM-0, Anvil, SHARUR, NEMESIS, Ollama, Qwen3-VL, Qwen3 Embedding, ERIDU"

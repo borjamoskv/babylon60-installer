@@ -76,30 +76,30 @@ try {
     if (-not $Mcp -and -not [Console]::IsOutputRedirected) {
         Write-Output "`n  BABYLON-60  /  CORTEX     *  Preparando el entorno local..."
     }
-    $installed = Get-Command uv.exe -CommandType Application -ErrorAction SilentlyContinue
-    if ($installed) {
-        $uv = $installed.Source
-    } else {
-        switch ($arch) {
-            "AMD64" {
-                $target = "uv-x86_64-pc-windows-msvc"
-                $expected = "68200e25de594df92387186bbfb9d9df606ec1d87efaa0ae0c7f690970e53db6"
-            }
-            "ARM64" {
-                $target = "uv-aarch64-pc-windows-msvc"
-                $expected = "60c12dc34a8ff0269d7744a3a94506fa8f140618a82194b7bf7834fa789a765b"
-            }
-            default { throw "Install uv first on this platform: https://docs.astral.sh/uv/" }
+    $uvVersion = "0.12.0"
+    switch ($arch) {
+        "AMD64" {
+            $target = "uv-x86_64-pc-windows-msvc"
+            $expected = "68200e25de594df92387186bbfb9d9df606ec1d87efaa0ae0c7f690970e53db6"
         }
-        $stage = New-Item -ItemType Directory -Path (Join-Path $repoRoot (".uv-stage-" + [guid]::NewGuid()))
-        $archive = Join-Path $stage.FullName "uv.zip"
-        $ProgressPreference = "SilentlyContinue"
-        Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/astral-sh/uv/releases/download/0.12.0/$target.zip" -OutFile $archive
-        if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
-            throw "uv SHA-256 mismatch."
+        "ARM64" {
+            $target = "uv-aarch64-pc-windows-msvc"
+            $expected = "60c12dc34a8ff0269d7744a3a94506fa8f140618a82194b7bf7834fa789a765b"
         }
-        Expand-Archive -LiteralPath $archive -DestinationPath $stage.FullName
-        $uv = (Get-ChildItem -LiteralPath $stage.FullName -Recurse -Filter uv.exe -File).FullName
+        default { throw "Unsupported platform for pinned uv." }
+    }
+    $stage = New-Item -ItemType Directory -Path (Join-Path $repoRoot (".uv-stage-" + [guid]::NewGuid()))
+    $archive = Join-Path $stage.FullName "uv.zip"
+    $ProgressPreference = "SilentlyContinue"
+    Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/astral-sh/uv/releases/download/$uvVersion/$target.zip" -OutFile $archive
+    if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
+        throw "uv SHA-256 mismatch."
+    }
+    Expand-Archive -LiteralPath $archive -DestinationPath $stage.FullName
+    $uv = (Get-ChildItem -LiteralPath $stage.FullName -Recurse -Filter uv.exe -File).FullName
+    $version = & $uv --version
+    if ($LASTEXITCODE -ne 0 -or ($version -ne "uv $uvVersion" -and $version -notlike "uv $uvVersion *")) {
+        throw "Unexpected uv version."
     }
     $env:UV_PROJECT_ENVIRONMENT = Join-Path $repoRoot ".venv"
     & $uv sync --locked --no-dev --no-editable --quiet --python $runtime | ForEach-Object { [Console]::Error.WriteLine($_) }

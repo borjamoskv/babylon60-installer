@@ -88,31 +88,30 @@ cd "$REPO_DIR"
 if [ "$START_MCP" = 0 ] && [ -t 1 ]; then
     printf '\n  BABYLON-60  /  CORTEX     ·  Preparando el entorno local…\n'
 fi
-stage=''
-UV="$(command -v uv || true)"
-if [ -z "$UV" ]; then
-    case "$(uname -sm)" in
-        "Linux x86_64") target=uv-x86_64-unknown-linux-gnu
-            expected=eaf842262aa1c418d8ecc5605f02ee1ebfd369124fa48548e85f9481a47831a9 ;;
-        "Linux aarch64") target=uv-aarch64-unknown-linux-gnu
-            expected=2c5d6e3092cc5223b10ff403880cc75121bf64e84644e7a0c69f643b0d89ac95 ;;
-        *) echo "Install uv first on this platform: https://docs.astral.sh/uv/" >&2; exit 1 ;;
-    esac
-    stage=$(mktemp -d "$REPO_DIR/.uv-stage.XXXXXXXX")
-    trap 'rm -rf -- "$stage"' EXIT
-    curl -q --proto '=https' -fsSL --retry 2 \
-        "https://github.com/astral-sh/uv/releases/download/0.12.0/$target.tar.gz" -o "$stage/uv.tar.gz"
-    (cd "$stage" && printf '%s  uv.tar.gz\n' "$expected" | sha256sum --check --status) || {
-        echo 'uv SHA-256 mismatch.' >&2; exit 1
-    }
-    tar -xzf "$stage/uv.tar.gz" -C "$stage" "$target/uv"
-    UV="$stage/$target/uv"
-fi
+UV_VERSION=0.12.0
+case "$(uname -sm)" in
+    "Linux x86_64") target=uv-x86_64-unknown-linux-gnu
+        expected=eaf842262aa1c418d8ecc5605f02ee1ebfd369124fa48548e85f9481a47831a9 ;;
+    "Linux aarch64"|"Linux arm64") target=uv-aarch64-unknown-linux-gnu
+        expected=2c5d6e3092cc5223b10ff403880cc75121bf64e84644e7a0c69f643b0d89ac95 ;;
+    *) echo "Unsupported platform for pinned uv." >&2; exit 1 ;;
+esac
+stage=$(mktemp -d "$REPO_DIR/.uv-stage.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 2 \
+    "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/$target.tar.gz" -o "$stage/uv.tar.gz"
+(cd "$stage" && printf '%s  uv.tar.gz\n' "$expected" | sha256sum --check --status) || {
+    echo 'uv SHA-256 mismatch.' >&2; exit 1
+}
+tar -xzf "$stage/uv.tar.gz" -C "$stage" "$target/uv"
+UV="$stage/$target/uv"
+case "$("$UV" --version)" in
+    "uv $UV_VERSION"|"uv $UV_VERSION "*) ;;
+    *) echo 'Unexpected uv version.' >&2; exit 1 ;;
+esac
 UV_PROJECT_ENVIRONMENT="$REPO_DIR/.venv" "$UV" sync --locked --no-dev --no-editable --quiet --python 3.12 >&2
-if [ -n "$stage" ]; then
-    rm -rf -- "$stage"
-    trap - EXIT
-fi
+rm -rf -- "$stage"
+trap - EXIT
 PYTHON="$REPO_DIR/.venv/bin/python"
 if [ ! -x "$CLI" ] || [ ! -x "$SERVER" ] || [ ! -x "$PYTHON" ]; then
     echo 'Installation did not create the CLI and MCP executables.' >&2

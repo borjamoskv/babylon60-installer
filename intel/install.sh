@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BABYLON-60 for Intel Macs. Use the architecture-specific release folder.
+# BABYLON-60 for macOS. Use the architecture-specific release folder.
 set -euo pipefail
 
 DRY_RUN=0
@@ -34,7 +34,7 @@ while [ "$#" -gt 0 ]; do
             esac ;;
         --help|-h)
             echo 'Usage: bash install.sh [--dry-run] [--profile terminal-mcp|full] [--client codex|claude|cursor|gemini] [--demo | --mcp | --serve [--port PORT]]'
-            echo 'Full on Intel Mac installs CORTEX PERSIST, ERIDU, NEMESIS, AXIOM-0, Anvil MIT and SHARUR.'
+            echo 'Full on macOS installs CORTEX PERSIST, ERIDU, NEMESIS, AXIOM-0, Anvil MIT and SHARUR.'
             echo 'Installs the CLI and initializes the local CORTEX ledger. --client activates Codex, Claude Code, Cursor, or Gemini CLI.'
             echo '--demo runs the first-block demo (Linux Landlock or macOS Seatbelt); --mcp starts the stdio memory server.'
             exit 0 ;;
@@ -63,8 +63,23 @@ if [ "$RUN_DEMO" = 1 ] && [ "$START_MCP" = 1 ]; then
 fi
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -L)"
-if [ "$(uname -sm)" != "Darwin x86_64" ] || [ "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
-    echo 'Este ZIP es para Mac con Intel. Descarga la edición de tu equipo en https://github.com/borjamoskv/babylon60-installer' >&2
+case "$(uname -sm)" in
+    "Darwin x86_64")
+        if [ "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
+            echo 'Usa la edición nativa para Apple Silicon.' >&2
+            exit 1
+        fi
+        cpu=x86_64
+        target=uv-x86_64-apple-darwin
+        expected=d41593beaefc54bab7d062af0ef6ca093bfb81d001d58ebbef39e44423f9c496 ;;
+    "Darwin arm64")
+        cpu=arm64
+        target=uv-aarch64-apple-darwin
+        expected=2b9e582af54f84fa50c115427451a6c13e80f43b52f8282b8af5791077317bbf ;;
+    *) echo 'Se requiere macOS.' >&2; exit 1 ;;
+esac
+if [ ! -d "$REPO_DIR/distribution/macos-$cpu" ]; then
+    echo "Usa el ZIP de macOS para $cpu." >&2
     exit 1
 fi
 for required in pyproject.toml uv.lock 01_KISH_ENGINE/babylon60/install_genesis.py 01_KISH_ENGINE/babylon60/cli/main_dispatcher.py 01_KISH_ENGINE/babylon60/mcp/cortex_mcp_server.py 01_KISH_ENGINE/babylon60/presentation.md; do
@@ -73,13 +88,13 @@ done
 CLI="$REPO_DIR/.venv/bin/babylon60"
 SERVER="$REPO_DIR/.venv/bin/babylon60-mcp"
 if [ "$PROFILE" = full ]; then
-    for required in scripts/install_full.py distribution/macos-x86_64/eridu-infer distribution/macos-x86_64/tools/SHA256SUMS.json; do
+    for required in scripts/install_full.py "distribution/macos-$cpu/eridu-infer" "distribution/macos-$cpu/tools/SHA256SUMS.json"; do
         if [ ! -f "$REPO_DIR/$required" ]; then echo "Missing full distribution file: $required" >&2; exit 1; fi
     done
 fi
 if [ "$DRY_RUN" = 1 ]; then
     echo "BABYLON_TERMINAL_VERIFIED: $REPO_DIR"
-    echo 'Install: Python 3.12, locked dependencies and two verified Intel wheels.'
+    echo 'Install: verified uv 0.12.0, Python 3.12 and locked dependencies.'
     echo "CORTEX: verify ${BABYLON_HOME:-$HOME/.babylon60}/mcp_ledger.db and record genesis only if empty (not executed)."
     echo "CLI: $CLI"
     echo "MCP stdio: $SERVER"
@@ -106,39 +121,36 @@ DISPLAY_CLI="$CLI"
 if [ . -ef "$REPO_DIR" ]; then DISPLAY_CLI=.venv/bin/babylon60; fi
 cd "$REPO_DIR"
 if [ "$START_MCP" = 0 ] && [ -t 1 ]; then
-    printf '\n  BABYLON-60  /  Mac Intel    ·   Preparando el entorno local…\n'
+    printf '\n  BABYLON-60  /  macOS        ·   Preparando el entorno local…\n'
 fi
-UV=$(command -v uv || true)
-if [ -z "$UV" ]; then
-    UV="$REPO_DIR/.babylon-runtime/bootstrap/uv"
-fi
-if [ ! -x "$UV" ]; then
-    (
-        umask 077
-        mkdir -p .babylon-runtime/bootstrap
-        stage=$(mktemp -d .babylon-runtime/bootstrap/uv.XXXXXXXX)
-        trap 'rm -rf -- "$stage"' EXIT
-        curl -q --proto '=https' --fail --location --retry 2 --silent --show-error \
-            https://github.com/astral-sh/uv/releases/download/0.12.0/uv-x86_64-apple-darwin.tar.gz \
-            -o "$stage/uv.tar.gz"
-        echo 'd41593beaefc54bab7d062af0ef6ca093bfb81d001d58ebbef39e44423f9c496  uv.tar.gz' \
-            | (cd "$stage" && shasum -a 256 -c -) >&2
-        tar -xzf "$stage/uv.tar.gz" -C "$stage" uv-x86_64-apple-darwin/uv
-        mv -f "$stage/uv-x86_64-apple-darwin/uv" "$UV"
-    )
-fi
-# PyPI only ships ARM wheels for these locked macOS package versions.
-# Install the pinned Intel builds locally before invoking any BABYLON code.
-WHEELS="$REPO_DIR/distribution/macos-x86_64/wheels"
+UV_VERSION=0.12.0
+stage=$(mktemp -d "$REPO_DIR/.uv-stage.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+curl -q --proto '=https' --proto-redir '=https' -fsSL --retry 2 \
+    "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/$target.tar.gz" -o "$stage/uv.tar.gz"
+printf '%s  uv.tar.gz\n' "$expected" | (cd "$stage" && shasum -a 256 -c -) >&2
+tar -xzf "$stage/uv.tar.gz" -C "$stage" "$target/uv"
+UV="$stage/$target/uv"
+case "$("$UV" --version)" in
+    "uv $UV_VERSION"|"uv $UV_VERSION "*) ;;
+    *) echo 'Unexpected uv version.' >&2; exit 1 ;;
+esac
 PYTHON="$REPO_DIR/.venv/bin/python"
 export UV_PROJECT_ENVIRONMENT="$REPO_DIR/.venv"
-"$UV" sync --locked --managed-python --python 3.12 --no-dev --no-editable --quiet \
-    --no-install-package cryptography --no-install-package cbor2 >&2
-(
-    cd "$WHEELS"
-    "$UV" pip install --python "$PYTHON" --offline --no-index --no-deps --require-hashes --quiet -r requirements.txt >&2
-)
+if [ "$cpu" = x86_64 ]; then
+    # The locked versions need the two local Intel wheels.
+    "$UV" sync --locked --managed-python --python 3.12 --no-dev --no-editable --quiet \
+        --no-install-package cryptography --no-install-package cbor2 >&2
+    (
+        cd "$REPO_DIR/distribution/macos-x86_64/wheels"
+        "$UV" pip install --python "$PYTHON" --offline --no-index --no-deps --require-hashes --quiet -r requirements.txt >&2
+    )
+else
+    "$UV" sync --locked --managed-python --python 3.12 --no-dev --no-editable --quiet >&2
+fi
 "$UV" pip check --python "$PYTHON" --offline --quiet >&2
+rm -rf -- "$stage"
+trap - EXIT
 if [ ! -x "$CLI" ] || [ ! -x "$SERVER" ] || [ ! -x "$PYTHON" ]; then
     echo 'Installation did not create the CLI and MCP executables.' >&2
     exit 1
