@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [codex/eridu-full-platforms, codex/eridu-intel-mac]
-    paths: ['full/native.py', 'full/main.rs', 'full/Cargo.lock', '.github/workflows/native.yml']
+    paths: ['full/native.py', 'full/main.rs', 'full/Cargo.lock', 'rust-toolchain.toml', '.github/workflows/native.yml']
 permissions: {}
 jobs:
   compile:
@@ -28,7 +28,12 @@ jobs:
       - name: Build locked sources and test ERIDU
         shell: bash
         run: |
-          rustup default stable
+          # Cargo builds an extracted tree, so the checkout's rust-toolchain.toml
+          # is not visible there. Install that channel and select it explicitly.
+          channel=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain.toml)
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          export RUSTUP_TOOLCHAIN="$channel"
           rustc -vV
           if [[ "$RUNNER_OS" == "macOS" ]]; then
             test "$(uname -m)" = x86_64

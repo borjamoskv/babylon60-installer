@@ -1,13 +1,20 @@
 name: Install with a local agent
 on:
   push:
-    branches: [codex/instalar-con-agente]
+    branches: [main]
+    paths: ['agent/install.*', '.github/workflows/agent-install.yml']
+  pull_request:
+    branches: [main]
     paths: ['agent/install.*', '.github/workflows/agent-install.yml']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: agent-install-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
+    name: Install on ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -18,7 +25,7 @@ jobs:
       BABYLON_HOME: ${{ github.workspace }}/Test user state
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check and install on Windows

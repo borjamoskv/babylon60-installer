@@ -1,0 +1,70 @@
+name: Lint
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    name: shellcheck, PSScriptAnalyzer and zizmor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: shellcheck
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq shellcheck
+          mapfile -d '' files < <(find . -type f -name '*.sh' -print0)
+          test "${#files[@]}" -gt 0
+          shellcheck --severity=style "${files[@]}"
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          # -Profile is the public installer switch, so it shadows the automatic
+          # $PROFILE variable. The portable launcher declares it only to reject
+          # any other value with ValidateSet. Renaming it would change the launcher.
+          $allowed = @(
+              "full/install.ps1|PSAvoidAssignmentToAutomaticVariable|The Variable 'Profile' is an automatic variable that is built into PowerShell, assigning to it might have undesired side effects. If assignment is not by design, please use a different name."
+              "portable/install.ps1|PSReviewUnusedParameter|The parameter 'Profile' has been declared but not used."
+              "portable/install.ps1|PSAvoidAssignmentToAutomaticVariable|The Variable 'Profile' is an automatic variable that is built into PowerShell, assigning to it might have undesired side effects. If assignment is not by design, please use a different name."
+          )
+          $scripts = @(Get-ChildItem -Recurse -Filter *.ps1 -File)
+          if ($scripts.Count -eq 0) { throw 'No PowerShell scripts found' }
+          $findings = @(
+              $scripts | ForEach-Object {
+                  Invoke-ScriptAnalyzer -Path $_.FullName -Severity Warning,Error
+              }
+          )
+          $unexpected = @()
+          foreach ($finding in $findings) {
+              if (-not $finding) { continue }
+              $relative = [IO.Path]::GetRelativePath((Get-Location).Path, $finding.ScriptPath).Replace('\', '/')
+              $key = '{0}|{1}|{2}' -f $relative, $finding.RuleName, $finding.Message
+              if ($allowed -notcontains $key) { $unexpected += $finding }
+          }
+          if ($unexpected.Count -gt 0) {
+              $unexpected | ForEach-Object {
+                  Write-Output ("{0}:{1} {2} {3}" -f $_.ScriptPath, $_.Line, $_.RuleName, $_.Message)
+              }
+              exit 1
+          }
+          Write-Output 'PSScriptAnalyzer: no new findings'
+      - name: zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: "1.33.1"
+          persona: regular
+          advanced-security: false
+          annotations: true
+          collect: all

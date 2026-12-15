@@ -1,0 +1,5 @@
+# Same rustc that produced mobile/public/tools/babylon-tools.wasm.
+# native.yml installs this channel before Cargo runs outside the checkout.
+[toolchain]
+channel = "1.97.1"
+profile = "minimal"
