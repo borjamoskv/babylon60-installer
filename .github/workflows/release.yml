@@ -1,0 +1,304 @@
+# Publishes a GitHub release when a v* tag is pushed.
+#
+# Attested, because this repository can build them from the tagged commit:
+# - The mobile site archive (`npm ci` and `npm run build` in mobile/).
+#   mobile/public/tools/babylon-tools.wasm is already in git and is bundled
+#   unchanged. mobile/rust/build.py can rebuild that module only by downloading
+#   the Apple Silicon ZIP, so this workflow does not rebuild it.
+# - The macOS Intel wheels from intel/wheels.sh (cbor2 and cryptography, plus
+#   the OpenSSL license that script copies). That archive is not the full
+#   Intel installer.
+#
+# Not built and not attested. Publishing them would repackage an archive this
+# repository cannot produce:
+# - Babylon60-*-full-macOS-arm64.zip has no sources and no build script here.
+#   portable/build.py, full/build.py, full/native.py, intel/build.py and
+#   mobile/rust/build.py all consume that published ZIP.
+# - Babylon60-*-Genesis-Windows-Linux.zip (portable/build.py).
+# - Babylon60-*-full-Windows-Linux.zip (full/build.py, plus native.json pins).
+# - Babylon60-*-full-macOS-x86_64.zip (intel/build.py, plus inputs.json pins).
+#
+# Historical tags v5.1.0-full.1, v5.1.0-full.2 and v5.1.0-full.3 were uploaded
+# by hand. This workflow does not modify a release that is already published.
+name: Release with build provenance
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mobile-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the mobile site
+        working-directory: mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          test -s dist/index.html
+          test -s dist/sw.js
+      - name: Pack the mobile site
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          ARCHIVE_KIND: mobile-site
+          SOURCE_DIR: mobile/dist
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9A-Za-z._+-]+$ ]]; then
+            echo "Refused tag: $RELEASE_TAG" >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import sys
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+          tag = os.environ["RELEASE_TAG"]
+          kind = os.environ["ARCHIVE_KIND"]
+          source = Path(os.environ["SOURCE_DIR"])
+          files = sorted(path for path in source.rglob("*") if path.is_file())
+          if not files:
+              sys.exit(f"No files to pack in {source}")
+          out = Path("release")
+          out.mkdir(parents=True, exist_ok=True)
+          name = f"Babylon60-{tag}-{kind}.zip"
+          archive_path = out / name
+          with ZipFile(archive_path, "w") as archive:
+              for path in files:
+                  info = ZipInfo(
+                      path.relative_to(source).as_posix(),
+                      date_time=(1980, 1, 1, 0, 0, 0),
+                  )
+                  info.create_system = 3
+                  info.external_attr = 0o100644 << 16
+                  info.compress_type = ZIP_DEFLATED
+                  archive.writestr(info, path.read_bytes())
+          digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+          (out / f"{name}.sha256").write_text(f"{digest}  {name}\n", encoding="utf-8")
+          print(digest, name)
+          PY
+      - name: Attest the mobile site
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*
+      - name: Upload the mobile site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-mobile-site
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-intel-wheels:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the pinned macOS Intel wheels
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash intel/wheels.sh
+          test -n "$(find dist/wheels -name '*.whl' -print -quit)"
+          test -s dist/wheels/OPENSSL-LICENSE.txt
+      - name: Pack the wheels
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          ARCHIVE_KIND: macos-x86_64-wheels
+          SOURCE_DIR: dist/wheels
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9A-Za-z._+-]+$ ]]; then
+            echo "Refused tag: $RELEASE_TAG" >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import sys
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+          tag = os.environ["RELEASE_TAG"]
+          kind = os.environ["ARCHIVE_KIND"]
+          source = Path(os.environ["SOURCE_DIR"])
+          files = sorted(path for path in source.rglob("*") if path.is_file())
+          if not files:
+              sys.exit(f"No files to pack in {source}")
+          out = Path("release")
+          out.mkdir(parents=True, exist_ok=True)
+          name = f"Babylon60-{tag}-{kind}.zip"
+          archive_path = out / name
+          with ZipFile(archive_path, "w") as archive:
+              for path in files:
+                  info = ZipInfo(
+                      path.relative_to(source).as_posix(),
+                      date_time=(1980, 1, 1, 0, 0, 0),
+                  )
+                  info.create_system = 3
+                  info.external_attr = 0o100644 << 16
+                  info.compress_type = ZIP_DEFLATED
+                  archive.writestr(info, path.read_bytes())
+          digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+          (out / f"{name}.sha256").write_text(f"{digest}  {name}\n", encoding="utf-8")
+          print(digest, name)
+          PY
+      - name: Attest the wheels
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*
+      - name: Upload the wheels
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-macos-wheels
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs:
+      - mobile-site
+      - macos-intel-wheels
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      attestations: read
+      contents: write
+    steps:
+      - name: Download attested archives
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: assets
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          if [[ ! "$tag" =~ ^v[0-9A-Za-z._+-]+$ ]]; then
+            echo "Refused tag: $tag" >&2
+            exit 1
+          fi
+          # Preserve any existing draft, even if an earlier run stopped halfway.
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fqx -- "$tag" <<< "$existing"; then
+            echo "Release or draft for $tag already exists. Review it before retrying." >&2
+            exit 1
+          fi
+          python3 - <<'PYCODE'
+          import hashlib
+          import os
+          import sys
+          from pathlib import Path
+
+          root = Path("assets")
+          tag = os.environ["GITHUB_REF_NAME"]
+          names = [f"Babylon60-{tag}-{kind}.zip" for kind in ("mobile-site", "macos-x86_64-wheels")]
+          expected = set(names) | {name + ".sha256" for name in names}
+          if {item.name for item in root.iterdir()} != expected:
+              sys.exit("Unexpected release assets")
+          for name in names:
+              data = root / name
+              checksum = root / (name + ".sha256")
+              digest = hashlib.sha256(data.read_bytes()).hexdigest()
+              if checksum.read_text(encoding="utf-8").split() != [digest, name]:
+                  sys.exit(f"Checksum mismatch for {name}")
+              print("checksum ok", name)
+          PYCODE
+          signer="${GITHUB_REPOSITORY}/.github/workflows/release.yml"
+          verify() {
+            gh attestation verify "$1" --repo "$GITHUB_REPOSITORY" --signer-workflow "$signer" \
+              --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF"
+          }
+          for archive in assets/*.zip; do
+            sidecar="${archive}.sha256"
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              if verify "$archive" && verify "$sidecar"; then
+                ok=1
+                break
+              fi
+              sleep $((attempt * 5))
+            done
+            if [[ "$ok" -ne 1 ]]; then
+              echo "No build provenance for $archive" >&2
+              exit 1
+            fi
+          done
+          notes="$(mktemp)"
+          python3 - "$notes" "$tag" "$GITHUB_REPOSITORY" <<'PY'
+          import pathlib
+          import sys
+
+          notes, tag, repo = sys.argv[1:]
+          lines = [
+              "## Archivos con procedencia",
+              "",
+              f"Este flujo construyó estos archivos en el commit de la etiqueta `{tag}` y generó una atestación de procedencia de cada uno:",
+              "",
+              f"- `Babylon60-{tag}-mobile-site.zip` — sitio producido por `npm run build` en `mobile/`. Incluye `babylon-tools.wasm` tal como está en el commit. Este flujo no recompila ese módulo.",
+              f"- `Babylon60-{tag}-macos-x86_64-wheels.zip` — ruedas de cbor2 y cryptography para macOS Intel, producidas por `intel/wheels.sh`, y la licencia de OpenSSL que copia ese script. Este archivo no es el instalador completo de Mac Intel.",
+              "",
+              "Cada ZIP lleva un archivo `.sha256` atestiguado. La comprobación que importa es la atestación.",
+              "",
+              "```bash",
+              "gh attestation verify ARCHIVO \\",
+              f"  --repo {repo} \\",
+              f"  --signer-workflow {repo}/.github/workflows/release.yml",
+              "```",
+              "",
+              "## Archivos que este repositorio no puede construir",
+              "",
+              "Esta publicación no incluye estos instaladores:",
+              "",
+              "- `Babylon60-*-full-macOS-arm64.zip`. No hay fuentes ni script en este repositorio que lo generen.",
+              "- `Babylon60-*-full-macOS-x86_64.zip`. `intel/build.py` lo arma a partir del ZIP de Apple Silicon.",
+              "- `Babylon60-*-full-Windows-Linux.zip`. `full/build.py` lo arma a partir de ese ZIP.",
+              "- `Babylon60-*-Genesis-Windows-Linux.zip`. `portable/build.py` copia árboles de ese ZIP.",
+              "",
+              "Las publicaciones `v5.1.0-full.1`, `v5.1.0-full.2` y `v5.1.0-full.3` se subieron a mano y no tienen esta atestación.",
+              "",
+              f"Quien administra el repositorio debe activar **Enable release immutability** en Settings, sección Releases, para que los activos de las publicaciones futuras no se puedan sustituir. Véase [RELEASING.md](https://github.com/{repo}/blob/{tag}/RELEASING.md).",
+              "",
+          ]
+          pathlib.Path(notes).write_text("\n".join(lines), encoding="utf-8")
+          PY
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --latest=false \
+            --title "$tag" \
+            --notes-file "$notes" \
+            assets/*
