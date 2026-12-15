@@ -271,12 +271,17 @@ futuras no se puedan sustituir. El detalle está en [RELEASING.md](RELEASING.md)
 
 ## Licencia y seguridad
 
-El código propio de este repositorio (lanzadores, scripts de verificación y
-empaquetado, flujos de publicación y aplicación móvil) se distribuye bajo
-[Apache License 2.0](LICENSE). Consulta [NOTICE](NOTICE) para el deslinde de
-marcas, las licencias independientes de terceros y los términos propios de los
-paquetes de `BABYLON-60` (incluidas las publicaciones históricas `v5.1.0-full.1`
-a `v5.1.0-full.3`).
+El código propio del instalador y de la aplicación móvil usa la misma
+[licencia dual que BABYLON-60](https://github.com/borjamoskv/BABYLON-60/blob/main/LICENSE).
+Puedes elegir entre **PolyForm Noncommercial 1.0.0** para usos no comerciales
+y **PolyForm Small Business 1.0.0** para empresas que cumplan sus requisitos.
+Consulta los dos textos completos en [LICENSE](LICENSE). Para otros usos,
+escribe a [enterprise@babylon60.com](mailto:enterprise@babylon60.com).
+
+Los paquetes de BABYLON-60, los modelos y los componentes de terceros conservan
+sus propias condiciones. Las copias distribuidas anteriormente bajo Apache-2.0
+mantienen esa licencia. [NOTICE](NOTICE) detalla el alcance y las versiones
+anteriores.
 
 Para informar problemas de seguridad o integridad en privado, consulta
 [SECURITY.md](SECURITY.md).
