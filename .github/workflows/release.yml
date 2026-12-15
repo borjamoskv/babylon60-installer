@@ -212,36 +212,42 @@ jobs:
             echo "Refused tag: $tag" >&2
             exit 1
           fi
-          mkdir -p outbox
-          find assets -type f \( -name '*.zip' -o -name '*.sha256' \) -exec cp -t outbox {} +
-          mapfile -t archives < <(find outbox -type f -name '*.zip' | sort)
-          if [[ "${#archives[@]}" -ne 2 ]]; then
-            echo "Expected 2 archives, found ${#archives[@]}" >&2
+          # Preserve any existing draft, even if an earlier run stopped halfway.
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fqx -- "$tag" <<< "$existing"; then
+            echo "Release or draft for $tag already exists. Review it before retrying." >&2
             exit 1
           fi
-          python3 - <<'PY'
+          python3 - <<'PYCODE'
           import hashlib
+          import os
           import sys
           from pathlib import Path
 
-          root = Path("outbox")
-          sums = sorted(root.glob("*.sha256"))
-          if len(sums) != 2:
-              sys.exit(f"Expected 2 checksum files, found {len(sums)}")
-          for checksum in sums:
-              digest, name = checksum.read_text(encoding="utf-8").split()
-              actual = hashlib.sha256((root / name).read_bytes()).hexdigest()
-              if actual != digest:
+          root = Path("assets")
+          tag = os.environ["GITHUB_REF_NAME"]
+          names = [f"Babylon60-{tag}-{kind}.zip" for kind in ("mobile-site", "macos-x86_64-wheels")]
+          expected = set(names) | {name + ".sha256" for name in names}
+          if {item.name for item in root.iterdir()} != expected:
+              sys.exit("Unexpected release assets")
+          for name in names:
+              data = root / name
+              checksum = root / (name + ".sha256")
+              digest = hashlib.sha256(data.read_bytes()).hexdigest()
+              if checksum.read_text(encoding="utf-8").split() != [digest, name]:
                   sys.exit(f"Checksum mismatch for {name}")
               print("checksum ok", name)
-          PY
+          PYCODE
           signer="${GITHUB_REPOSITORY}/.github/workflows/release.yml"
-          for archive in "${archives[@]}"; do
+          verify() {
+            gh attestation verify "$1" --repo "$GITHUB_REPOSITORY" --signer-workflow "$signer" \
+              --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF"
+          }
+          for archive in assets/*.zip; do
             sidecar="${archive}.sha256"
             ok=0
             for attempt in 1 2 3 4 5; do
-              if gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" --signer-workflow "$signer" \
-                && gh attestation verify "$sidecar" --repo "$GITHUB_REPOSITORY" --signer-workflow "$signer"; then
+              if verify "$archive" && verify "$sidecar"; then
                 ok=1
                 break
               fi
@@ -252,13 +258,6 @@ jobs:
               exit 1
             fi
           done
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null | grep -qx true; then
-            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag=false
-          fi
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Published release $tag already exists; leaving it unchanged." >&2
-            exit 1
-          fi
           notes="$(mktemp)"
           python3 - "$notes" "$tag" "$GITHUB_REPOSITORY" <<'PY'
           import pathlib
@@ -299,7 +298,7 @@ jobs:
           PY
           gh release create "$tag" \
             --repo "$GITHUB_REPOSITORY" \
-            --verify-tag \
+            --verify-tag --latest=false \
             --title "$tag" \
             --notes-file "$notes" \
-            outbox/*
+            assets/*

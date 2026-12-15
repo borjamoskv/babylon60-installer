@@ -41,10 +41,14 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-Ese empuje ejecuta **Release with build provenance**. El flujo comprueba la
-atestación de cada archivo y, si la publicación ya existe y no es un
-borrador, se detiene sin modificarla. Un borrador a medias de una ejecución
-anterior se borra y se vuelve a crear. La etiqueta no se borra.
+Ese empuje ejecuta **Release with build provenance**. Si ya hay una
+publicación o un borrador con esa etiqueta, el flujo se detiene y conserva
+sus archivos. Revisa el borrador antes de decidir cómo continuar.
+
+La comprobación exige los dos ZIP esperados y sus dos sumas. La firma de
+cada archivo debe corresponder al flujo, al commit y a la referencia de la
+etiqueta. La publicación usa `--latest=false` para que estos componentes
+no sustituyan a la edición completa como descarga principal.
 
 ## Archivos con atestación
 
