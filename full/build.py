@@ -24,7 +24,10 @@ def build(out, binaries):
     with archive(out / TERMINAL, f"{BASE}/{TERMINAL}", TERMINAL_SHA) as portable:
         files = {f: portable.read(f) for f in portable.namelist()}
     for name in ("sh", "ps1"):
-        files[f"install-cortex.{name}"] = files.pop(f"install.{name}")
+        # The pinned Genesis ZIP supplies the payload, not the current bootstrap.
+        del files[f"install.{name}"]
+        data = (HERE.parent / "portable" / f"install.{name}").read_bytes().replace(b"\r\n", b"\n")
+        files[f"install-cortex.{name}"] = data if name == "sh" else data.replace(b"\n", b"\r\n")
     with archive(out / MAC, f"{BASE}/{MAC}", MAC_HASH) as mac:
         files["scripts/sharur_inventory.py"] = mac.read("scripts/sharur_inventory.py")
         for filename in (
