@@ -15,9 +15,12 @@ conversaciones.
 ## Alcance
 
 Este repositorio mantiene los lanzadores, los scripts de empaquetado, los
-flujos de publicación y la aplicación móvil. Para el motor BABYLON-60,
-consulta la [política del proyecto principal](https://github.com/borjamoskv/BABYLON-60/security/policy).
-Si dudas de qué componente se trata, puedes usar el formulario del instalador.
+flujos de publicación y la aplicación móvil.
+
+Para problemas que afecten al motor BABYLON-60 o si dudas de qué componente
+se trata, usa este mismo [formulario privado de GitHub](https://github.com/borjamoskv/babylon60-installer/security/advisories/new)
+o escribe a `security@babylon60.com`. No compartas detalles en público antes
+de coordinar la revisión.
 
 ## Si una comprobación falla
 

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Informar un problema de seguridad en privado
+    url: https://github.com/borjamoskv/babylon60-installer/security/advisories/new
+    about: Canal confidencial para vulnerabilidades, fallos de integridad o problemas en descargas y lanzadores.
+  - name: Política de seguridad (SECURITY.md)
+    url: https://github.com/borjamoskv/babylon60-installer/blob/main/SECURITY.md
+    about: Qué datos incluir, qué archivos conservar y cómo evitar exponer tu ledger local.
+  - name: Guía de verificación y publicación (RELEASING.md)
+    url: https://github.com/borjamoskv/babylon60-installer/blob/main/RELEASING.md
+    about: Cómo verificar atestaciones con gh attestation verify y publicar nuevas etiquetas.
