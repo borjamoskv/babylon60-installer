@@ -242,6 +242,33 @@ Puedes ejecutar estos comandos desde la carpeta de instalación.
 - `.venv/bin/babylon60 setup --client codex` registra el servidor MCP de
   CORTEX PERSIST en Codex.
 
+## Procedencia de una publicación
+
+La suma SHA-256 indica que el archivo coincide con el valor publicado junto a
+él. El flujo [`.github/workflows/release.yml`](.github/workflows/release.yml)
+entra en acción al empujar una etiqueta `v*` y adjunta una atestación de
+procedencia a los archivos que construye. La comprobación usa la
+[GitHub CLI](https://cli.github.com/), con `gh auth login` hecho de antemano:
+
+```bash
+gh attestation verify ARCHIVO \
+  --repo borjamoskv/babylon60-installer \
+  --signer-workflow borjamoskv/babylon60-installer/.github/workflows/release.yml
+```
+
+Ese comando cubre el sitio móvil generado desde `mobile/` y las ruedas de
+macOS Intel generadas por `intel/wheels.sh`. El sitio incluye
+`babylon-tools.wasm` tal como está en el repositorio; el flujo no lo
+recompila. El ZIP completo de macOS para Apple Silicon queda fuera: este
+repositorio no contiene sus fuentes ni un script que lo genere. Los ZIP de Génesis, de Windows y Linux y de Mac Intel
+se arman a partir de ese archivo. Las publicaciones `v5.1.0-full.1`,
+`v5.1.0-full.2` y `v5.1.0-full.3` se subieron a mano y no tienen esta
+atestación.
+
+Quien administra el repositorio debe activar **Enable release immutability**
+en Settings, sección Releases, para que los activos de las publicaciones
+futuras no se puedan sustituir. El detalle está en [RELEASING.md](RELEASING.md).
+
 [movil]: https://borjamoskv.github.io/babylon60-installer/
 [portable]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip
 [sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip.sha256
