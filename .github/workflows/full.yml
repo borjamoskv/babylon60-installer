@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p dist
           cd dist
-          curl -q -fsSLO "https://github.com/$GITHUB_REPOSITORY/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-Windows-Linux.zip"
+          curl -q -fsSLO "https://github.com/$GITHUB_REPOSITORY/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-full-Windows-Linux.zip"
           sha256sum --check ../full/release.sha256
       - name: Check Genesis, tools, local chat, embeddings and a second start
         shell: bash

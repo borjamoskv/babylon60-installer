@@ -2,10 +2,10 @@ name: Install with a local agent
 on:
   push:
     branches: [main]
-    paths: ['agent/install.*', '.github/workflows/agent-install.yml']
+    paths: ['agent/install.*', 'release/**', '.github/workflows/agent-install.yml']
   pull_request:
     branches: [main]
-    paths: ['agent/install.*', '.github/workflows/agent-install.yml']
+    paths: ['agent/install.*', 'release/**', '.github/workflows/agent-install.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,26 @@ concurrency:
   group: agent-install-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  candidate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 release/test_desktop.py -v
+      - run: python3 release/build_desktop.py --out candidate
+      - run: cd candidate && sha256sum -c ../release/desktop.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-candidate
+          path: candidate/*.zip
+          if-no-files-found: error
+          retention-days: 3
   verify:
+    needs: candidate
+    if: ${{ !cancelled() && (needs.candidate.result == 'success' || github.event_name != 'pull_request') }}
     name: Install on ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -28,6 +47,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: desktop-candidate
+          path: ${{ runner.temp }}/candidate
+      - name: Use the candidate ZIPs only on pull requests
+        if: github.event_name == 'pull_request'
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              print("BABYLON_INSTALLER_ARCHIVES=" + str(Path(os.environ["RUNNER_TEMP"]) / "candidate"), file=env)
       - name: Check and install on Windows
         if: runner.os == 'Windows'
         shell: powershell
@@ -54,8 +86,11 @@ jobs:
           with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as conn:
               row = conn.execute("SELECT seq, event_type FROM cortex_ledger ORDER BY seq").fetchall()
               assert row == [(1, 'installation.genesis')], row
-          app = Path.home() / "BABYLON-60-full.3"
+          app = Path.home() / "BABYLON-60-full.4"
           assert (app / ".venv").is_dir()
+          for name in ("LICENSE", "NOTICE"):
+              assert (app / f"INSTALLER-{name}.txt").read_bytes() == Path(name).read_text(encoding="utf-8").encode()
+          print("Verified installer license and notice.")
           cmd = (["powershell.exe", "-NoProfile", "-File", "agent/install.ps1", "-Install"]
                  if sys.platform == "win32" else ["bash", "agent/install.sh", "--install"])
           retry = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -88,5 +123,20 @@ jobs:
           result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
           print(result.stdout[-800:])
           assert result.returncode != 0 and db.read_bytes() == before
-          assert not (Path.home() / "BABYLON-60-full.3").exists()
+          assert not (Path.home() / "BABYLON-60-full.4").exists()
           assert list(Path.home().glob(".babylon60-failed*"))
+      - name: Verify the terminal-only ZIP and its Genesis on Windows and Linux
+        if: runner.os != 'macOS'
+        shell: python
+        run: |
+          import hashlib, os, subprocess, sys
+          from pathlib import Path
+          name = "Babylon60-v5.1.0-Genesis-Windows-Linux.zip"
+          directory = os.getenv("BABYLON_INSTALLER_ARCHIVES")
+          archive = Path(directory or os.environ["RUNNER_TEMP"]) / name
+          if not directory:
+              url = "https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/" + name
+              subprocess.run(["curl", "-q", "--proto", "=https", "-fsSL", "--retry", "2", "-o", archive, url], check=True)
+          hashes = dict(line.split()[::-1] for line in Path("release/desktop.sha256").read_text().splitlines())
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == hashes[name]
+          subprocess.run([sys.executable, "portable/verify.py", "--clean-profile", archive], check=True)

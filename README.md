@@ -4,6 +4,8 @@ En un ledger nuevo, el primer evento de CORTEX es **Génesis #000001**. En cuant
 listo, el instalador crea el ledger local, registra el evento y verifica la
 cadena. Verás la fecha UTC y una huella calculada a partir de tu primer evento.
 
+**[Descargar el instalador v5.1.0-full.4](https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.4)** · [Licencia](LICENSE) · [Sumas SHA-256](release/desktop.sha256)
+
 ## [Instalar con ChatGPT o Claude](https://borjamoskv.github.io/babylon60-installer/agente/)
 
 Pulsa **ChatGPT** o **Claude** en la fila de tu dispositivo. El enlace lleva las instrucciones de instalación ya escritas.
@@ -11,7 +13,7 @@ Pulsa **ChatGPT** o **Claude** en la fila de tu dispositivo. El enlace lleva las
 <!-- babylon-chat-links -->
 | Dispositivo | ChatGPT | Claude |
 | --- | --- | --- |
-| Ordenador | [**ChatGPT ↗**](<https://chatgpt.com/?q=Instala%20BABYLON%2060%20completo%20con%20G%C3%A9nesis%20y%20ERIDU%20en%20mi%20ordenador.%20H%C3%A1blame%20en%20espa%C3%B1ol%20sencillo.%0A%0ASi%20no%20tienes%20terminal%20autorizada%20en%20mi%20equipo%2C%20preg%C3%BAntame%20qu%C3%A9%20sistema%20uso%20y%20gu%C3%ADame%20un%20paso%20cada%20vez%20desde%20https%3A%2F%2Fgithub.com%2Fborjamoskv%2Fbabylon60-installer%2Freleases%2Ftag%2Fv5.1.0-full.3%0ANo%20instales%20en%20tu%20entorno%20ni%20en%20la%20nube.%0A%0ACon%20acceso%20local%2C%20detecta%20sistema%20y%20CPU%20y%20comprueba%2015%20GB%20libres.%20Conserva%20BABYLON_HOME%20e%20instalaciones%20previas.%20No%20borres%20datos%2C%20eleves%20permisos%2C%20cambies%20pol%C3%ADticas%20ni%20compartas%20el%20ledger.%20Descarga%20en%20una%20carpeta%20temporal%20nueva%20el%20lanzador%20adecuado.%20Rev%C3%ADsalo%20y%20verifica%20su%20SHA-256%20antes%20de%20ejecutarlo.%20Si%20no%20coincide%2C%20detente.%0A%0AWindows%0Ahttps%3A%2F%2Fraw.githubusercontent.com%2Fborjamoskv%2Fbabylon60-installer%2Fad41eb3d28bb5d7c212292527ab9a8c7acccfcd5%2Fagent%2Finstall.ps1%0ASHA-256%203b2e143af63f466ae498b19a1db6b023e000c6e9169e6557e5346f46f94162ec%0APowerShell%0A.%5Cinstall.ps1%20-Install%0A%0AmacOS%20o%20Linux%0Ahttps%3A%2F%2Fraw.githubusercontent.com%2Fborjamoskv%2Fbabylon60-installer%2Fad41eb3d28bb5d7c212292527ab9a8c7acccfcd5%2Fagent%2Finstall.sh%0ASHA-256%200ea65fd4e0f1a47048c260075de946387b0d970d10a1767fd75df4c812815022%0Abash%20install.sh%20--install%0A%0AComprueba%20G%C3%A9nesis%20%23000001%20en%20un%20ledger%20nuevo%20o%20el%20historial%20existente%2C%20y%20las%20pruebas%20de%20texto%20y%20vectores%20de%20ERIDU.%20Dime%20qu%C3%A9%20se%20verific%C3%B3%2C%20qu%C3%A9%20falta%20y%20c%C3%B3mo%20abrir%20ERIDU.%20CHECK_OK%20solo%20indica%20una%20vista%20previa.>) | [**Claude ↗**](<https://claude.ai/new?q=Instala%20BABYLON%2060%20completo%20con%20G%C3%A9nesis%20y%20ERIDU%20en%20mi%20ordenador.%20H%C3%A1blame%20en%20espa%C3%B1ol%20sencillo.%0A%0ASi%20no%20tienes%20terminal%20autorizada%20en%20mi%20equipo%2C%20preg%C3%BAntame%20qu%C3%A9%20sistema%20uso%20y%20gu%C3%ADame%20un%20paso%20cada%20vez%20desde%20https%3A%2F%2Fgithub.com%2Fborjamoskv%2Fbabylon60-installer%2Freleases%2Ftag%2Fv5.1.0-full.3%0ANo%20instales%20en%20tu%20entorno%20ni%20en%20la%20nube.%0A%0ACon%20acceso%20local%2C%20detecta%20sistema%20y%20CPU%20y%20comprueba%2015%20GB%20libres.%20Conserva%20BABYLON_HOME%20e%20instalaciones%20previas.%20No%20borres%20datos%2C%20eleves%20permisos%2C%20cambies%20pol%C3%ADticas%20ni%20compartas%20el%20ledger.%20Descarga%20en%20una%20carpeta%20temporal%20nueva%20el%20lanzador%20adecuado.%20Rev%C3%ADsalo%20y%20verifica%20su%20SHA-256%20antes%20de%20ejecutarlo.%20Si%20no%20coincide%2C%20detente.%0A%0AWindows%0Ahttps%3A%2F%2Fraw.githubusercontent.com%2Fborjamoskv%2Fbabylon60-installer%2Fad41eb3d28bb5d7c212292527ab9a8c7acccfcd5%2Fagent%2Finstall.ps1%0ASHA-256%203b2e143af63f466ae498b19a1db6b023e000c6e9169e6557e5346f46f94162ec%0APowerShell%0A.%5Cinstall.ps1%20-Install%0A%0AmacOS%20o%20Linux%0Ahttps%3A%2F%2Fraw.githubusercontent.com%2Fborjamoskv%2Fbabylon60-installer%2Fad41eb3d28bb5d7c212292527ab9a8c7acccfcd5%2Fagent%2Finstall.sh%0ASHA-256%200ea65fd4e0f1a47048c260075de946387b0d970d10a1767fd75df4c812815022%0Abash%20install.sh%20--install%0A%0AComprueba%20G%C3%A9nesis%20%23000001%20en%20un%20ledger%20nuevo%20o%20el%20historial%20existente%2C%20y%20las%20pruebas%20de%20texto%20y%20vectores%20de%20ERIDU.%20Dime%20qu%C3%A9%20se%20verific%C3%B3%2C%20qu%C3%A9%20falta%20y%20c%C3%B3mo%20abrir%20ERIDU.%20CHECK_OK%20solo%20indica%20una%20vista%20previa.>) |
+| Ordenador | [**ChatGPT ↗**](<https://chatgpt.com/?q=Instala%20BABYLON%2060%20completo%20con%20G%C3%A9nesis%20y%20ERIDU%20en%20mi%20ordenador.%20H%C3%A1blame%20en%20espa%C3%B1ol%20sencillo.%0A%0ASi%20no%20tienes%20terminal%20autorizada%20en%20mi%20equipo%2C%20preg%C3%BAntame%20qu%C3%A9%20sistema%20uso%20y%20gu%C3%ADame%20un%20paso%20cada%20vez%20desde%20https%3A%2F%2Fgithub.com%2Fborjamoskv%2Fbabylon60-installer%2Freleases%2Ftag%2Fv5.1.0-full.4%0ANo%20instales%20en%20tu%20entorno%20ni%20en%20la%20nube.%0A%0ACon%20acceso%20local%2C%20detecta%20sistema%20y%20CPU%20y%20comprueba%2015%20GB%20libres.%20Conserva%20BABYLON_HOME%20e%20instalaciones%20previas.%20No%20borres%20datos%2C%20eleves%20permisos%2C%20cambies%20pol%C3%ADticas%20ni%20compartas%20el%20ledger.%20Descarga%20en%20una%20carpeta%20temporal%20nueva%20el%20lanzador%20adecuado.%20Rev%C3%ADsalo%20y%20verifica%20su%20SHA-256%20antes%20de%20ejecutarlo.%20Si%20no%20coincide%2C%20detente.%0A%0AWindows%0Ahttps%3A%2F%2Fraw.githubusercontent.com%2Fborjamoskv%2Fbabylon60-installer%2F2fbf0059594755fac9ece13bdc2fc3aa3a2181c6%2Fagent%2Finstall.ps1%0ASHA-256%20967e6dc8e59a122613412cc8ab9c1a1d12b7dec42d5586f1d273bd538f5e0406%0APowerShell%0A.%5Cinstall.ps1%20-Install%0A%0AmacOS%20o%20Linux%0Ahttps%3A%2F%2Fraw.githubusercontent.com%2Fborjamoskv%2Fbabylon60-installer%2F2fbf0059594755fac9ece13bdc2fc3aa3a2181c6%2Fagent%2Finstall.sh%0ASHA-256%202c64d3a9441efcdc9df6915195e2b0cae477d73c5cbc9a6192c05fed4679234a%0Abash%20install.sh%20--install%0A%0AComprueba%20G%C3%A9nesis%20%23000001%20en%20un%20ledger%20nuevo%20o%20el%20historial%20existente%2C%20y%20las%20pruebas%20de%20texto%20y%20vectores%20de%20ERIDU.%20Dime%20qu%C3%A9%20se%20verific%C3%B3%2C%20qu%C3%A9%20falta%20y%20c%C3%B3mo%20abrir%20ERIDU.%20CHECK_OK%20solo%20indica%20una%20vista%20previa.>) | [**Claude ↗**](<https://claude.ai/new?q=Instala%20BABYLON%2060%20completo%20con%20G%C3%A9nesis%20y%20ERIDU%20en%20mi%20ordenador.%20H%C3%A1blame%20en%20espa%C3%B1ol%20sencillo.%0A%0ASi%20no%20tienes%20terminal%20autorizada%20en%20mi%20equipo%2C%20preg%C3%BAntame%20qu%C3%A9%20sistema%20uso%20y%20gu%C3%ADame%20un%20paso%20cada%20vez%20desde%20https%3A%2F%2Fgithub.com%2Fborjamoskv%2Fbabylon60-installer%2Freleases%2Ftag%2Fv5.1.0-full.4%0ANo%20instales%20en%20tu%20entorno%20ni%20en%20la%20nube.%0A%0ACon%20acceso%20local%2C%20detecta%20sistema%20y%20CPU%20y%20comprueba%2015%20GB%20libres.%20Conserva%20BABYLON_HOME%20e%20instalaciones%20previas.%20No%20borres%20datos%2C%20eleves%20permisos%2C%20cambies%20pol%C3%ADticas%20ni%20compartas%20el%20ledger.%20Descarga%20en%20una%20carpeta%20temporal%20nueva%20el%20lanzador%20adecuado.%20Rev%C3%ADsalo%20y%20verifica%20su%20SHA-256%20antes%20de%20ejecutarlo.%20Si%20no%20coincide%2C%20detente.%0A%0AWindows%0Ahttps%3A%2F%2Fraw.githubusercontent.com%2Fborjamoskv%2Fbabylon60-installer%2F2fbf0059594755fac9ece13bdc2fc3aa3a2181c6%2Fagent%2Finstall.ps1%0ASHA-256%20967e6dc8e59a122613412cc8ab9c1a1d12b7dec42d5586f1d273bd538f5e0406%0APowerShell%0A.%5Cinstall.ps1%20-Install%0A%0AmacOS%20o%20Linux%0Ahttps%3A%2F%2Fraw.githubusercontent.com%2Fborjamoskv%2Fbabylon60-installer%2F2fbf0059594755fac9ece13bdc2fc3aa3a2181c6%2Fagent%2Finstall.sh%0ASHA-256%202c64d3a9441efcdc9df6915195e2b0cae477d73c5cbc9a6192c05fed4679234a%0Abash%20install.sh%20--install%0A%0AComprueba%20G%C3%A9nesis%20%23000001%20en%20un%20ledger%20nuevo%20o%20el%20historial%20existente%2C%20y%20las%20pruebas%20de%20texto%20y%20vectores%20de%20ERIDU.%20Dime%20qu%C3%A9%20se%20verific%C3%B3%2C%20qu%C3%A9%20falta%20y%20c%C3%B3mo%20abrir%20ERIDU.%20CHECK_OK%20solo%20indica%20una%20vista%20previa.>) |
 | Móvil o tableta | [**ChatGPT ↗**](<https://chatgpt.com/?q=Ay%C3%BAdame%20a%20instalar%20BABYLON%2060%20con%20G%C3%A9nesis%20y%20ERIDU%20en%20mi%20m%C3%B3vil%20o%20tableta.%20Preg%C3%BAntame%20si%20uso%20Android%2C%20iPhone%20o%20iPad.%20Gu%C3%ADame%20en%20espa%C3%B1ol%20sencillo%20y%20espera%20mi%20respuesta%20tras%20cada%20paso.%0A%0ADame%20este%20enlace%20para%20abrirlo%20en%20el%20navegador%20de%20mi%20dispositivo%2C%20fuera%20del%20chat.%0Ahttps%3A%2F%2Fborjamoskv.github.io%2Fbabylon60-installer%2F%0A%0AEn%20Android%20usa%20Chrome%2C%20men%C3%BA%2C%20A%C3%B1adir%20a%20pantalla%20de%20inicio%20e%20Instalar.%20En%20iPhone%20o%20iPad%20usa%20Safari%2C%20Compartir%2C%20A%C3%B1adir%20a%20pantalla%20de%20inicio%20y%20Abrir%20como%20app%20web%20si%20aparece.%0A%0AP%C3%ADdeme%20que%20abra%20el%20icono%20instalado%20antes%20de%20guardar%20notas%20o%20descargar%20modelos.%20En%20un%20perfil%20nuevo%20ay%C3%BAdame%20a%20comprobar%20G%C3%A9nesis%20%23000001%2C%20Cadena%20verificada%20y%20App%20lista%20sin%20conexi%C3%B3n.%20Conserva%20mis%20datos%20y%20no%20me%20pidas%20compartir%20el%20ledger.%0A%0AGu%C3%ADame%20en%20Preparar%20ERIDU%20con%20wifi.%20Explica%20el%20chat%20ligero%20(397%20MB)%2C%20visi%C3%B3n%20(2%2C95%20GB)%20y%20vectores%20(640%20MB).%20Para%20los%20modelos%20de%20escritorio%20elige%20visi%C3%B3n%20y%20vectores%20si%20el%20equipo%20lo%20permite.%20Si%20falta%20cuota%2C%20explica%20Usar%20archivos%20del%20tel%C3%A9fono.%0A%0APrueba%20conmigo%20un%20mensaje%20en%20ERIDU%2C%20expl%C3%ADcame%20c%C3%B3mo%20exportar%20el%20ledger%20y%20confirma%20solo%20lo%20que%20hayamos%20comprobado.>) | [**Claude ↗**](<https://claude.ai/new?q=Ay%C3%BAdame%20a%20instalar%20BABYLON%2060%20con%20G%C3%A9nesis%20y%20ERIDU%20en%20mi%20m%C3%B3vil%20o%20tableta.%20Preg%C3%BAntame%20si%20uso%20Android%2C%20iPhone%20o%20iPad.%20Gu%C3%ADame%20en%20espa%C3%B1ol%20sencillo%20y%20espera%20mi%20respuesta%20tras%20cada%20paso.%0A%0ADame%20este%20enlace%20para%20abrirlo%20en%20el%20navegador%20de%20mi%20dispositivo%2C%20fuera%20del%20chat.%0Ahttps%3A%2F%2Fborjamoskv.github.io%2Fbabylon60-installer%2F%0A%0AEn%20Android%20usa%20Chrome%2C%20men%C3%BA%2C%20A%C3%B1adir%20a%20pantalla%20de%20inicio%20e%20Instalar.%20En%20iPhone%20o%20iPad%20usa%20Safari%2C%20Compartir%2C%20A%C3%B1adir%20a%20pantalla%20de%20inicio%20y%20Abrir%20como%20app%20web%20si%20aparece.%0A%0AP%C3%ADdeme%20que%20abra%20el%20icono%20instalado%20antes%20de%20guardar%20notas%20o%20descargar%20modelos.%20En%20un%20perfil%20nuevo%20ay%C3%BAdame%20a%20comprobar%20G%C3%A9nesis%20%23000001%2C%20Cadena%20verificada%20y%20App%20lista%20sin%20conexi%C3%B3n.%20Conserva%20mis%20datos%20y%20no%20me%20pidas%20compartir%20el%20ledger.%0A%0AGu%C3%ADame%20en%20Preparar%20ERIDU%20con%20wifi.%20Explica%20el%20chat%20ligero%20(397%20MB)%2C%20visi%C3%B3n%20(2%2C95%20GB)%20y%20vectores%20(640%20MB).%20Para%20los%20modelos%20de%20escritorio%20elige%20visi%C3%B3n%20y%20vectores%20si%20el%20equipo%20lo%20permite.%20Si%20falta%20cuota%2C%20explica%20Usar%20archivos%20del%20tel%C3%A9fono.%0A%0APrueba%20conmigo%20un%20mensaje%20en%20ERIDU%2C%20expl%C3%ADcame%20c%C3%B3mo%20exportar%20el%20ledger%20y%20confirma%20solo%20lo%20que%20hayamos%20comprobado.>) |
 <!-- /babylon-chat-links -->
 
@@ -129,7 +131,7 @@ En Linux usa `sha256sum Babylon60-v5.1.0-full-Windows-Linux.zip`.
 Compara el resultado con la [suma publicada][fullsum] antes de extraer el archivo.
 
 ```text
-690ca89578637d1bc8b4750ba4426b6280396ab017d2ed9589017104fe7d39ee
+a732d26bd173d17b4ac7f3a9a8f2e3d68d9bb86b226b4a680b0b5854e3a21380
 ```
 
 </details>
@@ -151,30 +153,30 @@ Reserva 15 GB libres para el entorno y los archivos temporales.
 personalizado. La edición completa reconocerá tu ledger al instalarse.
 
 Pega el bloque en Terminal. Detecta el procesador del Mac, verifica la
-descarga, instala en `~/BABYLON-60-full.3` y arranca ERIDU.
+descarga, instala en `~/BABYLON-60-full.4` y arranca ERIDU.
 
 ```bash
 bash <<'BABYLON_INSTALL'
 set -euo pipefail
 
-release='https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3'
+release='https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4'
 if [ "$(uname -s)" != Darwin ]; then
     echo 'Este instalador es para macOS.' >&2
     exit 1
 fi
 if [ "$(uname -m)" = arm64 ] || [ "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
     asset='Babylon60-v5.1.0-full-macOS-arm64.zip'
-    pinned='31012c21a12009a84eb4b479137b7bb35950fc4e2953fe37c155904f1b5a85ea'
+    pinned='0ce09024111cb848b51725df25e0c73214ba48de99654e97afbeaa4a090e9728'
     architecture=arm64
 elif [ "$(uname -m)" = x86_64 ]; then
     asset='Babylon60-v5.1.0-full-macOS-x86_64.zip'
-    pinned='867eaa9267b0cdfe7f3648e339c46ed630545c639cc8173d1f2bbc4d7cdf500f'
+    pinned='1f6a38672ef61af76e2fb28f850a0e08cff5d470a499aa4fe116b97ce3197283'
     architecture=x86_64
 else
     echo 'Procesador no reconocido.' >&2
     exit 1
 fi
-destination="$HOME/BABYLON-60-full.3"
+destination="$HOME/BABYLON-60-full.4"
 if [ -e "$destination" ] || [ -L "$destination" ]; then
     printf 'La carpeta ya existe: %s\n' "$destination" >&2
     exit 1
@@ -186,10 +188,10 @@ curl -q --proto '=https' --fail --location --silent --show-error \
     "$release/$asset" --output "$stage/$asset"
 curl -q --proto '=https' --fail --location --silent --show-error \
     "$release/$asset.sha256" --output "$stage/checksum"
-read -r expected < "$stage/checksum"
+read -r expected filename < "$stage/checksum"
 actual=$(shasum -a 256 "$stage/$asset")
 actual=${actual%% *}
-if [ "$expected" != "$pinned" ] || [ "$actual" != "$expected" ]; then
+if [ "$filename" != "$asset" ] || [ "$expected" != "$pinned" ] || [ "$actual" != "$expected" ]; then
     echo 'La suma SHA-256 del instalador no coincide.' >&2
     exit 1
 fi
@@ -225,7 +227,7 @@ ejecuta el instalador desde su carpeta. Al reanudar, CORTEX comprueba la huella
 sin duplicar el evento Génesis.
 
 ```bash
-cd "$HOME/BABYLON-60-full.3" && bash install.sh --profile full --serve --port "${BABYLON_ERIDU_PORT:-1234}"
+cd "$HOME/BABYLON-60-full.4" && bash install.sh --profile full --serve --port "${BABYLON_ERIDU_PORT:-1234}"
 ```
 
 ### Herramientas incluidas en macOS
@@ -256,18 +258,15 @@ gh attestation verify ARCHIVO \
   --signer-workflow borjamoskv/babylon60-installer/.github/workflows/release.yml
 ```
 
-Ese comando cubre el sitio móvil generado desde `mobile/` y las ruedas de
-macOS Intel generadas por `intel/wheels.sh`. El sitio incluye
-`babylon-tools.wasm` tal como está en el repositorio; el flujo no lo
-recompila. El ZIP completo de macOS para Apple Silicon queda fuera: este
-repositorio no contiene sus fuentes ni un script que lo genere. Los ZIP de Génesis, de Windows y Linux y de Mac Intel
-se arman a partir de ese archivo. Las publicaciones `v5.1.0-full.1`,
-`v5.1.0-full.2` y `v5.1.0-full.3` se subieron a mano y no tienen esta
-atestación.
+En [v5.1.0-full.4](https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.4)
+la verificación cubre los cuatro ZIP de escritorio, los lanzadores, los
+textos, el sitio móvil, las ruedas de Python para Intel y las sumas adjuntas.
+La atestación identifica el proceso que empaquetó los archivos. El programa y
+los binarios de escritorio proceden de entradas de `v5.1.0-full.3` verificadas
+por SHA-256. El sitio usa el módulo WASM guardado en el repositorio.
 
-Quien administra el repositorio debe activar **Enable release immutability**
-en Settings, sección Releases, para que los activos de las publicaciones
-futuras no se puedan sustituir. El detalle está en [RELEASING.md](RELEASING.md).
+Consulta las [huellas de los cuatro ZIP](release/desktop.sha256) y el
+[procedimiento de publicación](RELEASING.md).
 
 ## Licencia y seguridad
 
@@ -287,11 +286,11 @@ Para informar problemas de seguridad o integridad en privado, consulta
 [SECURITY.md](SECURITY.md).
 
 [movil]: https://borjamoskv.github.io/babylon60-installer/
-[portable]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip
-[sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip.sha256
-[mac]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-arm64.zip
-[full]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-Windows-Linux.zip
-[fullsum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-Windows-Linux.zip.sha256
-[intel]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-x86_64.zip
-[intel-sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-x86_64.zip.sha256
-[mac-sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-arm64.zip.sha256
+[portable]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-Genesis-Windows-Linux.zip
+[sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-Genesis-Windows-Linux.zip.sha256
+[mac]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-full-macOS-arm64.zip
+[full]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-full-Windows-Linux.zip
+[fullsum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-full-Windows-Linux.zip.sha256
+[intel]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-full-macOS-x86_64.zip
+[intel-sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-full-macOS-x86_64.zip.sha256
+[mac-sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-full-macOS-arm64.zip.sha256

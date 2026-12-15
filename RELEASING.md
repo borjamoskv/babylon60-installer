@@ -1,127 +1,83 @@
-# Publicar una versión
+# Publicar el instalador
 
-Las publicaciones `v5.1.0-full.1`, `v5.1.0-full.2` y `v5.1.0-full.3` se
-subieron a mano. No tienen atestación de procedencia y el repositorio no
-tiene activadas las publicaciones inmutables. Quien controla la cuenta o un
-token puede sustituir un ZIP y, en el mismo cambio, la suma SHA-256 que lo
-acompaña. Una suma que vive al lado del archivo no detecta ese cambio.
+El flujo [Release with build provenance](.github/workflows/release.yml) usa
+etiquetas `v5.1.0-full.N` para la edición completa de BABYLON 60 5.1.0.
+La versión del motor figura en el nombre de cada ZIP de escritorio.
+La revisión del instalador figura en la etiqueta y en la URL de descarga.
 
-El flujo [`.github/workflows/release.yml`](.github/workflows/release.yml)
-publica a partir de una etiqueta. Construye solo lo que este repositorio
-puede construir, genera una atestación de procedencia de esos archivos y
-crea la publicación. La suma SHA-256 sigue adjunta como referencia. La
-comprobación que identifica el flujo y el commit es `gh attestation verify`.
+## Preparar y probar una edición completa
 
-## Qué hace falta antes de etiquetar
+1. Ejecuta las pruebas y genera los cuatro ZIP desde la raíz del repositorio.
 
-Quien administra el repositorio activa las publicaciones inmutables. El
-flujo no puede cambiar ese ajuste: el token de GitHub Actions no tiene
-permiso de administración.
+   ```bash
+   python3 release/test_desktop.py -v
+   python3 release/build_desktop.py --out dist/desktop
+   (cd dist/desktop && sha256sum -c ../../release/desktop.sha256)
+   ```
 
-1. Abre **Settings** del repositorio.
-2. Baja hasta la sección **Releases**.
-3. Activa **Enable release immutability**.
+   En macOS usa `shasum -a 256 -c`. Puedes pasar `--inputs CARPETA` para
+   reutilizar originales descargados. El empaquetador verifica los cuatro
+   SHA-256 antes de leer el contenido. Si cambia un ZIP, revisa las diferencias
+   antes de actualizar [el manifiesto](release/desktop.sha256).
 
-El efecto alcanza a las publicaciones que se creen después. Las tres
-publicaciones ya existentes siguen pudiendo modificarse. La guía de GitHub
-está en [Preventing changes to your releases](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes).
+2. Actualiza la versión y los hashes en los dos lanzadores, los flujos de
+   instalación, las guías y las sumas de `full/` e `intel/`. Conserva las
+   referencias a los archivos históricos usados como entrada.
+3. Guarda los lanzadores en un commit. Fija ese commit y las huellas SHA-256
+   en `mobile/public/agente/ordenador.txt`. Actualiza la página de ayuda y
+   ejecuta `node mobile/scripts/chat-links.mjs README.md`.
+4. Abre un PR. El flujo [de instalación](.github/workflows/agent-install.yml)
+   compara los ZIP candidatos con el manifiesto y prueba los mismos archivos
+   en Windows, Linux y macOS, en x64 y ARM64. Comprueba también la edición de
+   terminal en Windows y Linux.
+5. Con las pruebas superadas y la rama al día, etiqueta el commit probado.
+   Por ejemplo, para la cuarta revisión se usaron estos comandos.
 
-Con el ajuste activo, los activos y la etiqueta quedan fijos al publicar.
-`gh release create` crea primero un borrador, sube los archivos y publica
-después, así que todos los archivos atestiguados entran antes del bloqueo.
+   ```bash
+   git tag -s v5.1.0-full.4 -m "BABYLON 60 installer v5.1.0-full.4"
+   git push origin refs/tags/v5.1.0-full.4
+   ```
 
-## Cómo se publica
+6. Comprueba las descargas y la procedencia antes de integrar los enlaces en
+   `main`. Conserva el commit de los lanzadores al fusionar. Las pruebas de
+   `main` descargan los ZIP públicos. Comprueba el despliegue de Pages y los
+   enlaces de la guía de instalación.
 
-En el commit que corresponde, crea una etiqueta y súbela. El nombre empieza
-por `v` y sigue con letras, números, `.`, `_`, `+` o `-`. `v5.1.0-full.3`
-encaja. Una etiqueta con barras se rechaza.
+## Qué se publica
+
+| Archivos | Procedencia |
+| --- | --- |
+| Cuatro ZIP de escritorio | [Empaquetador](release/build_desktop.py) con los scripts de la etiqueta, el programa y los binarios verificados de `v5.1.0-full.3` |
+| Lanzadores e instrucciones | `agent/install.sh`, `agent/install.ps1` y los dos textos de `mobile/public/agente/` |
+| Licencia y avisos | `LICENSE` y `NOTICE` se incluyen como `INSTALLER-LICENSE.txt` e `INSTALLER-NOTICE.txt` para conservar la licencia del programa incluido |
+| Sitio móvil | `npm ci --ignore-scripts` y `npm run build` con el módulo WASM del repositorio |
+| Ruedas de Python para Intel | `intel/wheels.sh` compila cbor2 y cryptography e incluye la licencia de OpenSSL |
+
+El flujo genera una suma SHA-256 por archivo. Comprueba el conjunto exacto
+de archivos, cada suma y la procedencia de ambos antes de publicar. Las
+ediciones completas pasan a ser la descarga principal. Las demás etiquetas
+`v*` publican solo el sitio y las ruedas con `--latest=false`.
+
+El flujo se detiene si encuentra una publicación o borrador con la misma
+etiqueta. Con las [publicaciones inmutables](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases)
+activadas, una corrección posterior requiere otra etiqueta. Los ZIP históricos
+hasta `v5.1.0-full.3` se subieron a mano.
+
+## Verificar un archivo descargado
+
+Usa el commit completo de la etiqueta revisada. Repite el comando con la suma
+`.sha256` para verificar también su procedencia.
 
 ```bash
-git tag vX.Y.Z
-git push origin vX.Y.Z
-```
-
-Ese empuje ejecuta **Release with build provenance**. Si ya hay una
-publicación o un borrador con esa etiqueta, el flujo se detiene y conserva
-sus archivos. Revisa el borrador antes de decidir cómo continuar.
-
-La comprobación exige los dos ZIP esperados y sus dos sumas. La firma de
-cada archivo debe corresponder al flujo, al commit y a la referencia de la
-etiqueta. La publicación usa `--latest=false` para que estos componentes
-no sustituyan a la edición completa como descarga principal.
-
-## Archivos con atestación
-
-| Archivo | Origen |
-| --- | --- |
-| `Babylon60-<etiqueta>-mobile-site.zip` | `npm ci --ignore-scripts` y `npm run build` en `mobile/` |
-| `Babylon60-<etiqueta>-macos-x86_64-wheels.zip` | `intel/wheels.sh` en un runner `macos-15-intel` |
-
-Cada ZIP lleva un `.sha256` con la misma atestación. La atestación la firma
-el flujo en el commit de la etiqueta, con las acciones fijadas por SHA en
-ese archivo.
-
-El sitio móvil incluye `mobile/public/tools/babylon-tools.wasm` tal como
-está en el commit. El flujo no lo recompila. `mobile/rust/build.py` solo
-puede reconstruir ese módulo descargando el ZIP de Apple Silicon.
-
-Las ruedas son `cbor2` 6.3.0 y `cryptography` 50.0.2 para macOS 14 x86_64,
-más la licencia de OpenSSL que copia `intel/wheels.sh`. El script comprueba
-el SHA-256 de los dos tarballs y del binario de uv que descarga. El archivo
-publicado es el resultado de esa ejecución. No sustituye al instalador
-completo de Mac Intel, y no tiene por qué coincidir con los hashes fijados
-en `intel/inputs.json` para la publicación `v5.1.0-full.3`.
-
-## Archivos que este repositorio no puede construir
-
-Estos instaladores no entran en la publicación. El flujo no los descarga
-para volver a firmarlos: la mayor parte de sus bytes vendría de un archivo
-que este repositorio no genera.
-
-| Archivo | Motivo |
-| --- | --- |
-| `Babylon60-*-full-macOS-arm64.zip` | No hay fuentes ni script aquí que lo produzcan. Es la entrada de `portable/build.py`, `full/build.py`, `full/native.py`, `intel/build.py` y `mobile/rust/build.py`. |
-| `Babylon60-*-full-macOS-x86_64.zip` | `intel/build.py` reescribe el ZIP de Apple Silicon con binarios y ruedas cuyos hashes están fijados en `intel/inputs.json`. |
-| `Babylon60-*-full-Windows-Linux.zip` | `full/build.py` mezcla el ZIP de Génesis, archivos del ZIP de Apple Silicon y binarios cuyos hashes están fijados en `full/native.json`. Una recompilación puede no repetir esos hashes. |
-| `Babylon60-*-Genesis-Windows-Linux.zip` | `portable/build.py` copia árboles del ZIP de Apple Silicon y añade los lanzadores del repositorio. |
-
-Las publicaciones `v5.1.0-full.1`, `v5.1.0-full.2` y `v5.1.0-full.3`
-siguen en ese estado: se subieron a mano y `gh attestation verify` no tiene
-una atestación de este flujo que mostrar para sus ZIP.
-
-## Comprobar un archivo
-
-Hace falta la [GitHub CLI](https://cli.github.com/) con la sesión iniciada
-(`gh auth login`). Sustituye `ARCHIVO` por el ZIP o por su `.sha256`:
-
-```bash
+tag=v5.1.0-full.4
 gh attestation verify ARCHIVO \
   --repo borjamoskv/babylon60-installer \
-  --signer-workflow borjamoskv/babylon60-installer/.github/workflows/release.yml
+  --signer-workflow borjamoskv/babylon60-installer/.github/workflows/release.yml \
+  --source-ref "refs/tags/$tag" --source-digest "$(git rev-parse "$tag^{commit}")"
 ```
 
-`--signer-workflow` exige que la firma proceda de este flujo y no de otro
-archivo del repositorio. La salida identifica el commit. El archivo del
-flujo en ese commit es el que construyó el ZIP.
-
-La guía de GitHub está en [Using artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). El manual del comando está en [gh attestation verify](https://cli.github.com/manual/gh_attestation_verify).
-
-## Permisos del flujo
-
-El valor inicial es ninguno. Cada trabajo pide solo lo que usa.
-
-| Trabajo | Permisos |
-| --- | --- |
-| Construcción del sitio y de las ruedas | `contents: read`, `id-token: write`, `attestations: write` |
-| Publicación | `contents: write`, `actions: read`, `attestations: read` |
-
-`id-token: write` y `attestations: write` sirven para firmar la procedencia
-en el trabajo que construye el archivo. `contents: write` queda en el
-trabajo que crea la publicación. Ese trabajo descarga los archivos
-(`actions: read`) y comprueba la atestación (`attestations: read`) antes de
-crearla. No vuelve a firmar.
-
-Las acciones `actions/checkout`, `actions/attest-build-provenance`,
-`actions/upload-artifact` y `actions/download-artifact` están fijadas por
-el SHA del commit. La publicación la crea el `gh` del runner: `gh release
-create` recibe los archivos, prepara un borrador, los adjunta y publica.
+Para los ZIP de escritorio la atestación cubre el empaquetado. Los binarios
+nativos y las ruedas incluidas en el instalador Intel se reutilizan con las
+huellas de [full/native.json](full/native.json) e [intel/inputs.json](intel/inputs.json)
+cuando corresponda. Las ruedas compiladas por separado pueden diferir en sus
+bytes de las incluidas en el instalador.

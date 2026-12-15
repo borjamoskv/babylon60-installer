@@ -1,25 +1,6 @@
-# Publishes a GitHub release when a v* tag is pushed.
-#
-# Attested, because this repository can build them from the tagged commit:
-# - The mobile site archive (`npm ci` and `npm run build` in mobile/).
-#   mobile/public/tools/babylon-tools.wasm is already in git and is bundled
-#   unchanged. mobile/rust/build.py can rebuild that module only by downloading
-#   the Apple Silicon ZIP, so this workflow does not rebuild it.
-# - The macOS Intel wheels from intel/wheels.sh (cbor2 and cryptography, plus
-#   the OpenSSL license that script copies). That archive is not the full
-#   Intel installer.
-#
-# Not built and not attested. Publishing them would repackage an archive this
-# repository cannot produce:
-# - Babylon60-*-full-macOS-arm64.zip has no sources and no build script here.
-#   portable/build.py, full/build.py, full/native.py, intel/build.py and
-#   mobile/rust/build.py all consume that published ZIP.
-# - Babylon60-*-Genesis-Windows-Linux.zip (portable/build.py).
-# - Babylon60-*-full-Windows-Linux.zip (full/build.py, plus native.json pins).
-# - Babylon60-*-full-macOS-x86_64.zip (intel/build.py, plus inputs.json pins).
-#
-# Historical tags v5.1.0-full.1, v5.1.0-full.2 and v5.1.0-full.3 were uploaded
-# by hand. This workflow does not modify a release that is already published.
+# Full releases repackage verified v5.1.0-full.3 runtime inputs with the
+# tagged launchers. Provenance covers this packaging, not native compilation.
+# Other v* tags publish only the site and wheels. Keep historical files intact.
 name: Release with build provenance
 
 on:
@@ -80,7 +61,7 @@ jobs:
           files = sorted(path for path in source.rglob("*") if path.is_file())
           if not files:
               sys.exit(f"No files to pack in {source}")
-          out = Path("release")
+          out = Path("outgoing")
           out.mkdir(parents=True, exist_ok=True)
           name = f"Babylon60-{tag}-{kind}.zip"
           archive_path = out / name
@@ -101,12 +82,12 @@ jobs:
       - name: Attest the mobile site
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: release/*
+          subject-path: outgoing/*
       - name: Upload the mobile site
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-mobile-site
-          path: release/
+          path: outgoing/
           if-no-files-found: error
           retention-days: 14
 
@@ -154,7 +135,7 @@ jobs:
           files = sorted(path for path in source.rglob("*") if path.is_file())
           if not files:
               sys.exit(f"No files to pack in {source}")
-          out = Path("release")
+          out = Path("outgoing")
           out.mkdir(parents=True, exist_ok=True)
           name = f"Babylon60-{tag}-{kind}.zip"
           archive_path = out / name
@@ -175,17 +156,63 @@ jobs:
       - name: Attest the wheels
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: release/*
+          subject-path: outgoing/*
       - name: Upload the wheels
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-macos-wheels
-          path: release/
+          path: outgoing/
+          if-no-files-found: error
+          retention-days: 14
+
+  desktop:
+    if: startsWith(github.ref_name, 'v5.1.0-full.')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Package the four installers, launchers, instructions and terms
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 release/test_desktop.py -v
+          python3 release/build_desktop.py --out outgoing
+          (cd outgoing && sha256sum -c ../release/desktop.sha256)
+          cp LICENSE outgoing/INSTALLER-LICENSE.txt
+          cp NOTICE outgoing/INSTALLER-NOTICE.txt
+          cp agent/install.sh agent/install.ps1 outgoing/
+          cp mobile/public/agente/ordenador.txt outgoing/BABYLON-60-ordenador.txt
+          cp mobile/public/agente/movil.txt outgoing/BABYLON-60-movil.txt
+          cd outgoing
+          for file in *.zip *.txt install.sh install.ps1; do
+            sha256sum "$file" > "$file.sha256"
+          done
+      - name: Attest the desktop packages and accompanying files
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: outgoing/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-desktop
+          path: outgoing/
           if-no-files-found: error
           retention-days: 14
 
   publish:
+    if: >-
+      !cancelled() &&
+      needs.mobile-site.result == 'success' &&
+      needs.macos-intel-wheels.result == 'success' &&
+      (needs.desktop.result == 'success' || needs.desktop.result == 'skipped')
     needs:
+      - desktop
       - mobile-site
       - macos-intel-wheels
     runs-on: ubuntu-24.04
@@ -227,6 +254,15 @@ jobs:
           root = Path("assets")
           tag = os.environ["GITHUB_REF_NAME"]
           names = [f"Babylon60-{tag}-{kind}.zip" for kind in ("mobile-site", "macos-x86_64-wheels")]
+          if tag.startswith("v5.1.0-full."):
+              names.extend([
+                  "Babylon60-v5.1.0-full-Windows-Linux.zip",
+                  "Babylon60-v5.1.0-full-macOS-arm64.zip",
+                  "Babylon60-v5.1.0-full-macOS-x86_64.zip",
+                  "Babylon60-v5.1.0-Genesis-Windows-Linux.zip",
+                  "install.sh", "install.ps1", "INSTALLER-LICENSE.txt", "INSTALLER-NOTICE.txt",
+                  "BABYLON-60-ordenador.txt", "BABYLON-60-movil.txt",
+              ])
           expected = set(names) | {name + ".sha256" for name in names}
           if {item.name for item in root.iterdir()} != expected:
               sys.exit("Unexpected release assets")
@@ -243,8 +279,8 @@ jobs:
             gh attestation verify "$1" --repo "$GITHUB_REPOSITORY" --signer-workflow "$signer" \
               --source-digest "$GITHUB_SHA" --source-ref "$GITHUB_REF"
           }
-          for archive in assets/*.zip; do
-            sidecar="${archive}.sha256"
+          for sidecar in assets/*.sha256; do
+            archive="${sidecar%.sha256}"
             ok=0
             for attempt in 1 2 3 4 5; do
               if verify "$archive" && verify "$sidecar"; then
@@ -264,41 +300,54 @@ jobs:
           import sys
 
           notes, tag, repo = sys.argv[1:]
-          lines = [
-              "## Archivos con procedencia",
+          base = f"https://github.com/{repo}/releases/download/{tag}"
+          source = f"https://github.com/{repo}/blob/{tag}"
+          lines = []
+          if tag.startswith("v5.1.0-full."):
+              lines = [
+                  "## Instalar BABYLON 60",
+                  "",
+                  "Elige un ZIP, extráelo en una carpeta nueva y sigue el archivo `LEEME.txt`. "
+                  "La edición completa incluye Génesis y ERIDU. Reserva 15 GB para la instalación y las descargas.",
+                  "",
+                  "| Equipo | Descarga | Verificación |",
+                  "| --- | --- | --- |",
+              ]
+              for platform, kind in [
+                  ("Windows y Linux · x64 y ARM64", "full-Windows-Linux"),
+                  ("Mac · Apple Silicon", "full-macOS-arm64"),
+                  ("Mac · Intel", "full-macOS-x86_64"),
+                  ("Windows y Linux · solo terminal, sin modelos", "Genesis-Windows-Linux"),
+              ]:
+                  url = f"{base}/Babylon60-v5.1.0-{kind}.zip"
+                  lines.append(f"| {platform} | [Descargar ZIP]({url}) | [SHA-256]({url}.sha256) |")
+              lines += [
+                  "",
+                  f"[Guía de instalación]({source}/README.md) · [Instalar con un asistente](https://borjamoskv.github.io/babylon60-installer/agente/) · [Aplicación móvil](https://borjamoskv.github.io/babylon60-installer/)",
+                  "",
+                  "## Cambios del instalador",
+                  "",
+                  "- Verifica uv 0.12.0 por versión y SHA-256 y comprueba los modelos antes de arrancar ERIDU.",
+                  f"- Los [lanzadores para agentes]({source}/agent/README.md) comprueban el paquete, apartan instalaciones fallidas y permiten desinstalar conservando el historial y una copia de la aplicación.",
+                  f"- El código propio del instalador y la aplicación usa la [licencia dual PolyForm]({base}/INSTALLER-LICENSE.txt) de BABYLON-60. El programa incluido y los componentes de terceros conservan [sus condiciones]({base}/INSTALLER-NOTICE.txt).",
+                  "",
+                  "La procedencia cubre el empaquetado con los scripts de esta etiqueta. Se reutilizan el programa, los binarios y las dependencias de escritorio de `v5.1.0-full.3` tras verificar las entradas por SHA-256.",
+                  "",
+              ]
+          lines += [
+              "## Componentes y procedencia",
               "",
-              f"Este flujo construyó estos archivos en el commit de la etiqueta `{tag}` y generó una atestación de procedencia de cada uno:",
-              "",
-              f"- `Babylon60-{tag}-mobile-site.zip` — sitio producido por `npm run build` en `mobile/`. Incluye `babylon-tools.wasm` tal como está en el commit. Este flujo no recompila ese módulo.",
-              f"- `Babylon60-{tag}-macos-x86_64-wheels.zip` — ruedas de cbor2 y cryptography para macOS Intel, producidas por `intel/wheels.sh`, y la licencia de OpenSSL que copia ese script. Este archivo no es el instalador completo de Mac Intel.",
-              "",
-              "Cada ZIP lleva un archivo `.sha256` atestiguado. La comprobación que importa es la atestación.",
-              "",
-              "```bash",
-              "gh attestation verify ARCHIVO \\",
-              f"  --repo {repo} \\",
-              f"  --signer-workflow {repo}/.github/workflows/release.yml",
-              "```",
-              "",
-              "## Archivos que este repositorio no puede construir",
-              "",
-              "Esta publicación no incluye estos instaladores:",
-              "",
-              "- `Babylon60-*-full-macOS-arm64.zip`. No hay fuentes ni script en este repositorio que lo generen.",
-              "- `Babylon60-*-full-macOS-x86_64.zip`. `intel/build.py` lo arma a partir del ZIP de Apple Silicon.",
-              "- `Babylon60-*-full-Windows-Linux.zip`. `full/build.py` lo arma a partir de ese ZIP.",
-              "- `Babylon60-*-Genesis-Windows-Linux.zip`. `portable/build.py` copia árboles de ese ZIP.",
-              "",
-              "Las publicaciones `v5.1.0-full.1`, `v5.1.0-full.2` y `v5.1.0-full.3` se subieron a mano y no tienen esta atestación.",
-              "",
-              f"Quien administra el repositorio debe activar **Enable release immutability** en Settings, sección Releases, para que los activos de las publicaciones futuras no se puedan sustituir. Véase [RELEASING.md](https://github.com/{repo}/blob/{tag}/RELEASING.md).",
+              "Se adjuntan el sitio móvil compilado con el módulo WASM existente y las ruedas de Python reconstruidas para Mac Intel.",
+              f"Cada descarga incluye una suma SHA-256 separada. Puedes [verificar la procedencia]({source}/RELEASING.md) del archivo y de su suma.",
               "",
           ]
           pathlib.Path(notes).write_text("\n".join(lines), encoding="utf-8")
           PY
+          latest=false
+          if [[ "$tag" == v5.1.0-full.* ]]; then latest=true; fi
           gh release create "$tag" \
             --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --latest=false \
+            --verify-tag --latest="$latest" \
             --title "$tag" \
             --notes-file "$notes" \
             assets/*

@@ -1,19 +1,19 @@
 Instala BABYLON 60 completo con Génesis y ERIDU en mi ordenador. Háblame en español sencillo.
 
-Si no tienes terminal autorizada en mi equipo, pregúntame qué sistema uso y guíame un paso cada vez desde https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.3
+Si no tienes terminal autorizada en mi equipo, pregúntame qué sistema uso y guíame un paso cada vez desde https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.4
 No instales en tu entorno ni en la nube.
 
 Con acceso local, detecta sistema y CPU y comprueba 15 GB libres. Conserva BABYLON_HOME e instalaciones previas. No borres datos, eleves permisos, cambies políticas ni compartas el ledger. Descarga en una carpeta temporal nueva el lanzador adecuado. Revísalo y verifica su SHA-256 antes de ejecutarlo. Si no coincide, detente.
 
 Windows
-https://raw.githubusercontent.com/borjamoskv/babylon60-installer/ad41eb3d28bb5d7c212292527ab9a8c7acccfcd5/agent/install.ps1
-SHA-256 3b2e143af63f466ae498b19a1db6b023e000c6e9169e6557e5346f46f94162ec
+https://raw.githubusercontent.com/borjamoskv/babylon60-installer/2fbf0059594755fac9ece13bdc2fc3aa3a2181c6/agent/install.ps1
+SHA-256 967e6dc8e59a122613412cc8ab9c1a1d12b7dec42d5586f1d273bd538f5e0406
 PowerShell
 .\install.ps1 -Install
 
 macOS o Linux
-https://raw.githubusercontent.com/borjamoskv/babylon60-installer/ad41eb3d28bb5d7c212292527ab9a8c7acccfcd5/agent/install.sh
-SHA-256 0ea65fd4e0f1a47048c260075de946387b0d970d10a1767fd75df4c812815022
+https://raw.githubusercontent.com/borjamoskv/babylon60-installer/2fbf0059594755fac9ece13bdc2fc3aa3a2181c6/agent/install.sh
+SHA-256 2c64d3a9441efcdc9df6915195e2b0cae477d73c5cbc9a6192c05fed4679234a
 bash install.sh --install
 
 Comprueba Génesis #000001 en un ledger nuevo o el historial existente, y las pruebas de texto y vectores de ERIDU. Dime qué se verificó, qué falta y cómo abrir ERIDU. CHECK_OK solo indica una vista previa.
