@@ -9,6 +9,7 @@ import json
 import math
 import os
 import platform
+import runpy
 import shutil
 import signal
 import socket
@@ -284,6 +285,9 @@ def stack(port, *, download=False):
                         f"Local model {model} missing. Rerun the full installer."
                     )
                 pull(backend_port, model)
+        # -I deliberately excludes the script directory from sys.path.
+        verifier = runpy.run_path(str(Path(__file__).with_name("model_pins.py")))
+        verifier["verify_models"](RUNTIME / "models", (CHAT_MODEL, EMBEDDING_MODEL))
         eridu_env = dict(
             base_env(), ERIDU_HTTP_PORT=str(port), ERIDU_OLLAMA_PORT=str(backend_port)
         )

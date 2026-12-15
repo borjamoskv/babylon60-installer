@@ -42,6 +42,7 @@ def build(out, binaries):
         "ERIDU-Windows.cmd",
         "LEEME.txt",
         "install_full.py",
+        "model_pins.py",
     ):
         data = (HERE / name).read_bytes().replace(b"\r\n", b"\n")
         if name.endswith((".cmd", ".ps1", ".txt")):

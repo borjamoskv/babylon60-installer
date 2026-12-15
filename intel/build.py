@@ -86,7 +86,17 @@ def build(directory, native, wheels, source):
         b'print(f"ERIDU ready at',
         b'print(f"Panel local    http://127.0.0.1:{args.port}/hud", flush=True)\n                print(f"ERIDU ready at',
     )
-    files["scripts/install_full.py"] = script
+    marker = b"        eridu_env = {"
+    if script.count(marker) != 1:
+        raise ValueError("Review model verification point in the macOS launcher")
+    files["scripts/model_pins.py"] = (HERE.parent / "full/model_pins.py").read_bytes()
+    files["scripts/install_full.py"] = script.replace(
+        marker,
+        b'        import runpy\n'
+        b'        verifier = runpy.run_path(str(Path(__file__).with_name("model_pins.py")))\n'
+        b'        verifier["verify_models"](RUNTIME / "models", (CHAT_MODEL, EMBEDDING_MODEL))\n'
+        + marker,
+    )
     for name in ("README.md", "README_ES.md", "docs/03_guides/guide_full_install.md"):
         files[name] = (
             files[name]
