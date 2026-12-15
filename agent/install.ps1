@@ -72,7 +72,10 @@ try {
     try {
         $params = @{Profile='full'; DryRun=(-not $Install)}
         & (Join-Path $target 'install.ps1') @params
-        if ($LASTEXITCODE -ne 0) { throw "El instalador termino con codigo $LASTEXITCODE." }
+        # A local preview can complete without ever invoking a native command.
+        if (-not $? -or ($Install -and $LASTEXITCODE -ne 0)) {
+            throw "El instalador termino con codigo $LASTEXITCODE."
+        }
     } finally { Pop-Location }
     if ($Install) {
         [IO.File]::WriteAllText($marker, "${receipt}:installed")
