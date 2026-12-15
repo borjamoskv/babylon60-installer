@@ -1,41 +1,33 @@
-BABYLON-60 Installer (`babylon60-installer`)
-Copyright 2024-2026 Borja Fernández Angulo (borjamoskv)
+BABYLON-60 Installer (babylon60-installer)
+Required Notice: Copyright (c) 2024-2026 Borja Fernández Angulo (borjamoskv)
 
-This repository includes original launchers, installation and verification
-scripts, packaging workflows, tests, and mobile web application code developed
-by Borja Fernández Angulo (`borjamoskv`), licensed under the Apache License,
-Version 2.0 (see the `LICENSE` file in the root of this repository).
+The original launchers, installation and verification scripts, packaging
+workflows, tests and mobile application code in this revision are available
+under either PolyForm Noncommercial 1.0.0 or PolyForm Small Business 1.0.0.
+The root LICENSE contains both texts. For other uses, contact
+enterprise@babylon60.com.
 
-================================================================================
-Scope & Downstream BABYLON-60 Artifacts Notice
-================================================================================
+Earlier distributions
 
-1. Repository Code vs. Downloaded BABYLON-60 Packages
-   The Apache License 2.0 applies solely to the source files authored in this
-   repository (`agent/`, `full/`, `intel/`, `portable/`, `mobile/`, `tests/`,
-   and `.github/`). It does NOT relicense the core `BABYLON-60` runtime or
-   binary archives downloaded by these installers.
+Copies previously distributed under the Apache License, Version 2.0,
+retain their original terms. This includes the original installer source
+at tag v5.1.0-provenance.1, commit 75137d0e253c3cb8c5c6fcd028c1bf69d852cb54.
+The license and notices for that revision remain available at
+https://github.com/borjamoskv/babylon60-installer/blob/v5.1.0-provenance.1/LICENSE
+https://github.com/borjamoskv/babylon60-installer/blob/v5.1.0-provenance.1/NOTICE
 
-   The core `BABYLON-60` project is distributed under its own terms:
-   `PolyForm-Noncommercial-1.0.0 OR PolyForm-Small-Business-1.0.0`, with
-   separate commercial licensing available via `enterprise@babylon60.com`
-   (and its own standalone verifier exception where expressly stated).
+BABYLON-60 and third-party components
 
-2. Historical Published Archives (`v5.1.0-full.1` – `v5.1.0-full.3`)
-   Previously published desktop release archives in the `v5.1.0-full.1`,
-   `v5.1.0-full.2`, and `v5.1.0-full.3` tags include `Sovereign Dual-License
-   v4.0` inside their packaged contents. Those historical releases retain
-   their original license terms unchanged.
+The downloaded BABYLON-60 runtime, model weights, tools and dependencies
+retain their own licenses. Consult the license and notices shipped with
+each package. The historical desktop archives v5.1.0-full.1 through
+v5.1.0-full.3 retain their original terms, including the Sovereign
+Dual-License v4.0 where supplied.
 
-3. Trademarks
-   Per Section 6 of the Apache License 2.0, this license does not grant
-   permission to use the trade names, trademarks, service marks, or product
-   names `BABYLON-60`, `CORTEX`, `ERIDU`, or `NEMESIS`, except as required for
-   reasonable and customary use in describing the origin of the Work and
-   reproducing the content of this `NOTICE` file.
+The separate exception for the standalone release verifiers in BABYLON-60
+applies to the files identified in that project's license. It does not
+extend to the installer scripts here.
 
-4. Third-Party Components
-   Independent license texts and notices for bundled or referenced third-party
-   dependencies are preserved in:
-   - `mobile/public/NOTICE.txt`
-   - `mobile/public/tools/LICENSES.txt`
+Mobile third-party notices are provided in mobile/public/NOTICE.txt and
+mobile/public/tools/LICENSES.txt. The names BABYLON-60, CORTEX, ERIDU and
+NEMESIS remain subject to applicable trademark rights.

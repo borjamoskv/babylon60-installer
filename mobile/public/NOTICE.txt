@@ -1,3 +1,20 @@
+BABYLON 60 · Aplicación móvil
+
+El código propio de la aplicación se ofrece bajo cualquiera de las dos
+licencias siguientes. Los modelos y las bibliotecas conservan sus licencias.
+
+Required Notice: Copyright (c) 2024-2026 Borja Fernández Angulo (borjamoskv)
+SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR PolyForm-Small-Business-1.0.0
+
+PolyForm Noncommercial 1.0.0
+https://polyformproject.org/licenses/noncommercial/1.0.0
+PolyForm Small Business 1.0.0
+https://polyformproject.org/licenses/small-business/1.0.0
+
+Para otros usos, escribe a enterprise@babylon60.com.
+
+Avisos de terceros
+
 node_modules/@wllama/wllama/LICENCE
 MIT License
 
