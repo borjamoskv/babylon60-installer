@@ -1,0 +1,30 @@
+name: Propuesta de cambio
+description: Propone una mejora acotada en lanzadores, empaquetado, CI o aplicación móvil con criterio verificable
+title: "[PROPUESTA]: "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afectada
+      options:
+        - "Lanzadores de agente (agent/)"
+        - "Instalador de escritorio (full/, intel/, portable/)"
+        - "Aplicación móvil (mobile/)"
+        - "CI, verificación y publicación (.github/, tests/)"
+        - "Documentación y gobernanza"
+    validations:
+      required: true
+  - type: textarea
+    id: utility
+    attributes:
+      label: Problema y utilidad independiente
+      description: ¿Qué fallo real elimina o qué capacidad medible añade que el instalador no cubre hoy?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterio binario de aceptación y condición de fallo
+      description: Comando, prueba determinista o comprobación observable que validará el cambio.
+    validations:
+      required: true

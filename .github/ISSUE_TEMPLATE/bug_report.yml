@@ -1,0 +1,48 @@
+name: Reporte de fallo reproducible
+description: Informa un fallo de instalación, verificación, rollback o aplicación móvil con evidencia reproducible
+title: "[BUG]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Si el problema afecta a seguridad, integridad de descargas o una huella SHA-256 inesperada, usa el [canal privado de seguridad](https://github.com/borjamoskv/babylon60-installer/security/advisories/new) en lugar de un issue público.
+  - type: dropdown
+    id: route
+    attributes:
+      label: Ruta de instalación afectada
+      options:
+        - "Lanzador con agente (agent/install.sh o agent/install.ps1)"
+        - "ZIP completo de escritorio (full/ o intel/)"
+        - "ZIP portable Génesis (portable/)"
+        - "Aplicación móvil web (mobile/)"
+        - "CI / Workflows / Release"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Sistema operativo, CPU y versión o commit
+      placeholder: "Ej.: macOS 15 arm64 · v5.1.0-full.3 · commit 9a64b21"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado (hipótesis o contrato)
+      description: ¿Qué comprobación, comando o salida se esperaba que se cumpliera?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Contraejemplo reproducible y salida observada
+      description: Comando exacto y salida recortada (sin rutas personales, sin ledger y sin claves).
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Confirmación de higiene de datos
+      options:
+        - label: Confirmo que no adjunto `mcp_ledger.db`, conversaciones locales, tokens ni datos personales.
+          required: true

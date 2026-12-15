@@ -1,0 +1,41 @@
+BABYLON-60 Installer (`babylon60-installer`)
+Copyright 2024-2026 Borja Fernández Angulo (borjamoskv)
+
+This repository includes original launchers, installation and verification
+scripts, packaging workflows, tests, and mobile web application code developed
+by Borja Fernández Angulo (`borjamoskv`), licensed under the Apache License,
+Version 2.0 (see the `LICENSE` file in the root of this repository).
+
+================================================================================
+Scope & Downstream BABYLON-60 Artifacts Notice
+================================================================================
+
+1. Repository Code vs. Downloaded BABYLON-60 Packages
+   The Apache License 2.0 applies solely to the source files authored in this
+   repository (`agent/`, `full/`, `intel/`, `portable/`, `mobile/`, `tests/`,
+   and `.github/`). It does NOT relicense the core `BABYLON-60` runtime or
+   binary archives downloaded by these installers.
+
+   The core `BABYLON-60` project is distributed under its own terms:
+   `PolyForm-Noncommercial-1.0.0 OR PolyForm-Small-Business-1.0.0`, with
+   separate commercial licensing available via `enterprise@babylon60.com`
+   (and its own standalone verifier exception where expressly stated).
+
+2. Historical Published Archives (`v5.1.0-full.1` – `v5.1.0-full.3`)
+   Previously published desktop release archives in the `v5.1.0-full.1`,
+   `v5.1.0-full.2`, and `v5.1.0-full.3` tags include `Sovereign Dual-License
+   v4.0` inside their packaged contents. Those historical releases retain
+   their original license terms unchanged.
+
+3. Trademarks
+   Per Section 6 of the Apache License 2.0, this license does not grant
+   permission to use the trade names, trademarks, service marks, or product
+   names `BABYLON-60`, `CORTEX`, `ERIDU`, or `NEMESIS`, except as required for
+   reasonable and customary use in describing the origin of the Work and
+   reproducing the content of this `NOTICE` file.
+
+4. Third-Party Components
+   Independent license texts and notices for bundled or referenced third-party
+   dependencies are preserved in:
+   - `mobile/public/NOTICE.txt`
+   - `mobile/public/tools/LICENSES.txt`

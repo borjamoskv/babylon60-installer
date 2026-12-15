@@ -269,6 +269,18 @@ Quien administra el repositorio debe activar **Enable release immutability**
 en Settings, sección Releases, para que los activos de las publicaciones
 futuras no se puedan sustituir. El detalle está en [RELEASING.md](RELEASING.md).
 
+## Licencia y seguridad
+
+El código propio de este repositorio (lanzadores, scripts de verificación y
+empaquetado, flujos de publicación y aplicación móvil) se distribuye bajo
+[Apache License 2.0](LICENSE). Consulta [NOTICE](NOTICE) para el deslinde de
+marcas, las licencias independientes de terceros y los términos propios de los
+paquetes de `BABYLON-60` (incluidas las publicaciones históricas `v5.1.0-full.1`
+a `v5.1.0-full.3`).
+
+Para informar problemas de seguridad o integridad en privado, consulta
+[SECURITY.md](SECURITY.md).
+
 [movil]: https://borjamoskv.github.io/babylon60-installer/
 [portable]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip
 [sum]: https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-Genesis-Windows-Linux.zip.sha256
