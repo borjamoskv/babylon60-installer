@@ -1,13 +1,20 @@
 name: Install with a local agent
 on:
   push:
-    branches: [codex/instalar-con-agente]
+    branches: [main]
+    paths: ['agent/install.*', '.github/workflows/agent-install.yml']
+  pull_request:
+    branches: [main]
     paths: ['agent/install.*', '.github/workflows/agent-install.yml']
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: agent-install-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
+    name: Install on ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -18,7 +25,7 @@ jobs:
       BABYLON_HOME: ${{ github.workspace }}/Test user state
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check and install on Windows
@@ -54,3 +61,32 @@ jobs:
           retry = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
           assert retry.returncode != 0 and b"Ya existe" in retry.stdout, retry.stdout[-500:]
           print("Verified installation.genesis #1 and protection of an existing installation.")
+          assert (app / "scripts/model_pins.py").is_file()
+          before = db.read_bytes()
+          remove = cmd[:-1] + ["-Uninstall" if sys.platform == "win32" else "--uninstall"]
+          result = subprocess.run(remove, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          assert result.returncode == 0 and b"UNINSTALL_OK" in result.stdout, result.stdout[-800:]
+          assert not app.exists() and db.read_bytes() == before
+          assert list(Path.home().glob(".babylon60-removed*"))
+          print("Uninstall preserved the ledger and moved the app out of its active path.")
+      - name: Refuse a changed installer script and roll back the new directory
+        shell: python
+        run: |
+          import os, subprocess, sys
+          from pathlib import Path
+          windows = sys.platform == "win32"
+          launcher = Path("agent/install.ps1" if windows else "agent/install.sh")
+          pin = "0405c1e5b14ef4e45d39c286424896db75cf0c65d82ea46765a2262923eebd33"
+          data = launcher.read_bytes()
+          assert data.count(pin.encode()) == 1
+          bad = launcher.with_name("bad" + launcher.suffix)
+          bad.write_bytes(data.replace(pin.encode(), b"0" * 64))
+          command = (["powershell.exe", "-NoProfile", "-File", str(bad), "-Install"]
+                     if windows else ["bash", str(bad), "--install"])
+          db = Path(os.environ["BABYLON_HOME"]) / "mcp_ledger.db"
+          before = db.read_bytes()
+          result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          print(result.stdout[-800:])
+          assert result.returncode != 0 and db.read_bytes() == before
+          assert not (Path.home() / "BABYLON-60-full.3").exists()
+          assert list(Path.home().glob(".babylon60-failed*"))
