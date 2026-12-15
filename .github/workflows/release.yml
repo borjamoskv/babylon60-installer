@@ -299,6 +299,8 @@ jobs:
           import pathlib
           import sys
 
+          from urllib.parse import quote
+
           notes, tag, repo = sys.argv[1:]
           base = f"https://github.com/{repo}/releases/download/{tag}"
           source = f"https://github.com/{repo}/blob/{tag}"
@@ -324,6 +326,24 @@ jobs:
               lines += [
                   "",
                   f"[Guía de instalación]({source}/README.md) · [Instalar con un asistente](https://borjamoskv.github.io/babylon60-installer/agente/) · [Aplicación móvil](https://borjamoskv.github.io/babylon60-installer/)",
+                  "",
+                  "### Instalar con un asistente",
+                  "",
+                  "Al abrir ChatGPT o Claude compartes las instrucciones de instalación. También puedes leerlas o descargarlas primero.",
+                  "",
+                  "| Dispositivo | ChatGPT | Claude | Instrucciones |",
+                  "| --- | --- | --- | --- |",
+              ]
+              for key, label in [("ordenador", "Ordenador"), ("movil", "Móvil o tableta")]:
+                  file = f"BABYLON-60-{key}.txt"
+                  prompt = (pathlib.Path("assets") / file).read_text(encoding="utf-8").strip()
+                  query = quote(prompt, safe="~()*!.'-_")
+                  chatgpt = f"https://chatgpt.com/?q={query}"
+                  claude = f"https://claude.ai/new?q={query}"
+                  if max(len(chatgpt), len(claude)) >= 2000:
+                      sys.exit("Assistant URL too long")
+                  lines.append(f"| {label} | [ChatGPT ↗](<{chatgpt}>) | [Claude ↗](<{claude}>) | [Descargar TXT]({base}/{file}) |")
+              lines += [
                   "",
                   "## Cambios del instalador",
                   "",

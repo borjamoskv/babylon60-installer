@@ -6,8 +6,8 @@ No instales en tu entorno ni en la nube.
 Con acceso local, detecta sistema y CPU y comprueba 15 GB libres. Conserva BABYLON_HOME e instalaciones previas. No borres datos, eleves permisos, cambies políticas ni compartas el ledger. Descarga en una carpeta temporal nueva el lanzador adecuado. Revísalo y verifica su SHA-256 antes de ejecutarlo. Si no coincide, detente.
 
 Windows
-https://raw.githubusercontent.com/borjamoskv/babylon60-installer/2fbf0059594755fac9ece13bdc2fc3aa3a2181c6/agent/install.ps1
-SHA-256 967e6dc8e59a122613412cc8ab9c1a1d12b7dec42d5586f1d273bd538f5e0406
+https://raw.githubusercontent.com/borjamoskv/babylon60-installer/5af244757664e55137238844960878bd38584874/agent/install.ps1
+SHA-256 9328b6cfd3982bfc64d7a5c9ed4152bab889b5c1304f7922fd8da9ebc3006793
 PowerShell
 .\install.ps1 -Install
 
