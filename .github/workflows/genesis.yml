@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: genesis-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   install:
     strategy:
