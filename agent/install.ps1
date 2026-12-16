@@ -9,8 +9,8 @@ if ($cpu -notin @('AMD64','ARM64')) { throw 'Se necesita Windows x64 o Windows 1
 if ($env:BABYLON_HOME -and $env:BABYLON_HOME -notmatch '^(?:[a-zA-Z]:[\\/]|\\\\)') {
     throw 'Usa la ruta absoluta de tu BABYLON_HOME actual.'
 }
-$target = Join-Path $HOME 'BABYLON-60-full.3'
-$receipt = 'babylon60-installer/v5.1.0-full.3/1'
+$target = Join-Path $HOME 'BABYLON-60-full.4'
+$receipt = 'babylon60-installer/v5.1.0-full.4/1'
 $marker = Join-Path $target '.babylon60-agent'
 if ($env:BABYLON_HOME) {
     $dataPath = [IO.Path]::GetFullPath($env:BABYLON_HOME) + '\'
@@ -37,30 +37,24 @@ if ($Uninstall) {
     return
 }
 
-function Save-VerifiedScript([string]$Source, [string]$Expected, [string]$Destination) {
-    $temp = Join-Path $stage 'script.tmp'
-    $remote = "https://raw.githubusercontent.com/borjamoskv/babylon60-installer/$Source"
-    & curl.exe -q --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 30 --max-time 120 --retry 2 $remote -o $temp
-    if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $Expected) {
-        throw "No se pudo verificar $Source."
-    }
-    Move-Item -LiteralPath $temp -Destination (Join-Path $target $Destination) -Force
-}
-
 if ($Install -and (Test-Path -LiteralPath $target)) {
     throw "Ya existe $target. Comprueba su estado antes de reanudar."
 }
 $asset = 'Babylon60-v5.1.0-full-Windows-Linux.zip'
-$pin = '690ca89578637d1bc8b4750ba4426b6280396ab017d2ed9589017104fe7d39ee'
-$url = "https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/$asset"
+$pin = 'a732d26bd173d17b4ac7f3a9a8f2e3d68d9bb86b226b4a680b0b5854e3a21380'
+$url = "https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/$asset"
 $stage = Join-Path ([System.IO.Path]::GetTempPath()) ('babylon60-agent-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage | Out-Null
 $pending = $false
 try {
     Write-Output "BABYLON 60 - Windows $cpu - $asset"
     $zip = Join-Path $stage 'package.zip'
-    & curl.exe -q --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 30 --max-time 900 --retry 2 $url -o $zip
-    if ($LASTEXITCODE -ne 0) { throw 'Error de descarga.' }
+    if ($env:BABYLON_INSTALLER_ARCHIVES) {
+        Copy-Item -LiteralPath (Join-Path $env:BABYLON_INSTALLER_ARCHIVES $asset) -Destination $zip
+    } else {
+        & curl.exe -q --proto '=https' --proto-redir '=https' -fsSL --connect-timeout 30 --max-time 900 --retry 2 $url -o $zip
+        if ($LASTEXITCODE -ne 0) { throw 'Error de descarga.' }
+    }
     if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $pin) { throw 'SHA-256 incorrecto.' }
     Write-Output "SHA-256 OK - $pin"
     if (-not $Install) { $target = Join-Path $stage 'preview' }
@@ -70,16 +64,18 @@ try {
         $pending = $true
     }
     Expand-Archive -LiteralPath $zip -DestinationPath $target
-    $models = '553a1d9add945667a2a73344f7f9d604a263e0db'
-    $bootstrap = 'a288e4bf1270cd3c9192c0b058ff7f603637f834'
-    Save-VerifiedScript "$models/full/model_pins.py" '0405c1e5b14ef4e45d39c286424896db75cf0c65d82ea46765a2262923eebd33' 'scripts/model_pins.py'
-    Save-VerifiedScript "$models/full/install_full.py" 'f54c9a13d795c1030d478a38a0f41bf3a7b62bba2b91ca35a6e4e4c4ebee2b9d' 'scripts/install_full.py'
-    Save-VerifiedScript "$bootstrap/portable/install.ps1" 'a303aa538aecd7e13b8a1404ca4e4968d7dc7cf08dabb8027312ee3b3639ae4a' 'install-cortex.ps1'
+    $verifier = Join-Path $target 'scripts/model_pins.py'
+    if ((Get-FileHash -LiteralPath $verifier -Algorithm SHA256).Hash -ne '0405c1e5b14ef4e45d39c286424896db75cf0c65d82ea46765a2262923eebd33') {
+        throw 'SHA-256 incorrecto para model_pins.py.'
+    }
     Push-Location -LiteralPath $target
     try {
         $params = @{Profile='full'; DryRun=(-not $Install)}
         & (Join-Path $target 'install.ps1') @params
-        if ($LASTEXITCODE -ne 0) { throw "El instalador termino con codigo $LASTEXITCODE." }
+        # A local preview can complete without ever invoking a native command.
+        if (-not $? -or ($Install -and $LASTEXITCODE -ne 0)) {
+            throw "El instalador termino con codigo $LASTEXITCODE."
+        }
     } finally { Pop-Location }
     if ($Install) {
         [IO.File]::WriteAllText($marker, "${receipt}:installed")

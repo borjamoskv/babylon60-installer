@@ -1,6 +1,6 @@
 # Edición completa de Windows y Linux
 
-El [ZIP publicado](https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-Windows-Linux.zip) contiene los ejecutables de las cuatro
+El [ZIP publicado](https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-full-Windows-Linux.zip) contiene los ejecutables de las cuatro
 plataformas. La instalación elige el conjunto adecuado, comprueba los hashes
 y usa el perfil HTTP local de ERIDU. El punto de entrada de este perfil abre
 el servidor en la interfaz de bucle local. Los servicios de macOS que usan
@@ -9,7 +9,7 @@ launchd y los sockets de dominio Unix quedan fuera de ese perfil.
 ## Procedencia
 
 - [Compilación de los binarios](https://github.com/borjamoskv/babylon60-installer/actions/runs/49148847595) y [sumas de los doce ejecutables](native.json).
-- [Instalaciones y pruebas de inferencia](https://github.com/borjamoskv/babylon60-installer/actions/runs/49149259444) y [SHA-256 del archivo probado](release.sha256).
+- [Instalaciones y pruebas de inferencia de la versión actual](https://github.com/borjamoskv/babylon60-installer/actions/workflows/agent-install.yml) y [SHA-256 de la descarga](release.sha256).
 
 `native.py` verifica los archivos públicos de origen. Extrae de la edición
 de macOS el servidor ERIDU, el panel, la telemetría y la implementación de
@@ -29,7 +29,7 @@ inicial y vuelve a arrancar el servicio con los modelos locales.
 
 ## Verificar los modelos de escritorio
 
-En los nuevos paquetes para Windows, Linux y Mac Intel, [model_pins.py](model_pins.py)
+En los nuevos paquetes para Windows, Linux y ambos tipos de Mac, [model_pins.py](model_pins.py)
 comprueba los manifiestos de Ollama y vuelve a calcular el SHA-256 de cada
 archivo antes de arrancar ERIDU, incluso sin red. Incluye la configuración, los
 pesos de ambos modelos, el proyector de visión y las capas auxiliares. Leer los

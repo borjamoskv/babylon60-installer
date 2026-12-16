@@ -22,7 +22,7 @@ jobs:
         run: |
           mkdir -p dist
           cd dist
-          curl -q --proto '=https' -fsSLO "https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.3/Babylon60-v5.1.0-full-macOS-x86_64.zip"
+          curl -q --proto '=https' -fsSLO "https://github.com/borjamoskv/babylon60-installer/releases/download/v5.1.0-full.4/Babylon60-v5.1.0-full-macOS-x86_64.zip"
           shasum -a 256 -c ../intel/release.sha256
       - name: Test Intel Genesis, local chat, embeddings, HUD and restart
         run: python3 -u intel/verify.py dist/*-macOS-x86_64.zip

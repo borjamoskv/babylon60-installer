@@ -8,7 +8,8 @@ de instalar. Necesitarás conexión a Internet para preparar el entorno.
   Windows   Haz doble clic en Instalar-Windows.cmd.
   Linux     Abre una terminal en la carpeta y ejecuta bash install.sh.
 
-El instalador usa uv o descarga una copia temporal que verifica con SHA-256.
+El instalador descarga una copia temporal de uv 0.12.0. Comprueba su
+SHA-256 antes de ejecutarla y confirma la versión.
 Prepara Python 3.12 y las dependencias en .venv. En Windows, el lanzador
 usa Windows PowerShell con una política temporal para ese proceso.
 
