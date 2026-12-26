@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@noble/hashes": "2.5.0",
-    "@wllama/wllama": "4.0.0",
+    "@wllama/wllama": "4.1.0",
     "@wllama/wllama-compat": "4.0.0",
     "sql.js": "1.17.0"
   },
