@@ -1,11 +1,23 @@
-# BABYLON 60 en Android, iPhone y iPad
+# BABYLON 60 en ordenador, Android, iPhone y iPad
 
-**[Abrir BABYLON 60](https://borjamoskv.github.io/babylon60-installer/)** · Aplicación web instalable · 5.1.0
+**[Abrir la versión publicada de BABYLON 60](https://borjamoskv.github.io/babylon60-installer/)** · Aplicación web instalable · 5.1.0
 
-[Abre ChatGPT o Claude con las instrucciones de instalación ya escritas.](https://borjamoskv.github.io/babylon60-installer/agente/)
+## Asistente de escritorio
+
+En el ordenador, pulsa **Abrir mi espacio** para escribir de inmediato. **Personalizar** permite ponerle nombre, elegir la sección de inicio y mostrar ERIDU. También puedes cambiar estas opciones en **Configuración**. Si prefieres una ventana propia, pulsa **Instalar** antes de crear notas. Solo el navegador puede confirmar la instalación. Abre el nuevo icono antes de escribir.
+
+En **Inicio**, escribe una nota y pulsa **Guardar nota** o ⌘ Intro (Ctrl Intro fuera de Mac). Las notas se añaden al registro sin edición posterior. Pulsa una entrada reciente para abrirla y ver su huella. Abre **Asistente** con ⌘ K o Ctrl K. Busca notas por palabras, incluso sin tildes, o elige una acción como comprobar el registro o exportar la base SQLite. La búsqueda lee todo el registro local y muestra hasta 50 coincidencias. Puedes acotarlas escribiendo más.
+
+El asistente ejecuta acciones locales predefinidas. No consulta un modelo. El acceso básico funciona sin cuenta, terminal, suscripción ni claves de API. La web necesita conexión la primera vez, un navegador moderno con IndexedDB, WebAssembly y almacenamiento del sitio. Espera al aviso de disponibilidad sin conexión. Las notas no se sincronizan entre perfiles, direcciones ni instalaciones. La base y las exportaciones se guardan sin cifrar.
+
+Si se interrumpe el acceso, comprueba los permisos del sitio y el espacio disponible. Conserva los datos y pulsa **Reintentar comprobación**. Si la verificación falla de nuevo, vuelve al mismo perfil y conserva sus archivos. Un problema de caché permite continuar con conexión. Al actualizar, espera a que se complete la nueva descarga y cierra todas las pestañas de la app antes de volver a abrirla.
+
+## Instalación opcional
 
 | Dispositivo | Instalación |
 | --- | --- |
+| [Mac con Safari](https://support.apple.com/es-es/104996) | Desde macOS 14, elige **Archivo → Añadir al Dock** y confirma. |
+| Ordenador con Chrome o Edge | Elige **Instalar** y confirma la solicitud. Si no está disponible, utiliza el menú del navegador o continúa en la pestaña. |
 | [Android con Chrome](https://support.google.com/chrome/answer/9658361?hl=es&co=GENIE.Platform%3DAndroid) | Abre la app y pulsa **Instalar**. También puedes abrir el menú ⋮ y elegir **Añadir a pantalla de inicio** e **Instalar**. |
 | [iPhone o iPad con Safari](https://support.apple.com/es-es/guide/iphone/iphea86e5236/27/ios/27) | En **Compartir**, elige **Añadir a pantalla de inicio**, activa **Abrir como app web** si aparece y toca **Añadir**. |
 
@@ -62,3 +74,34 @@ B60_MODELS=compact,embedding,vision npx playwright test tests/mobile.spec.mjs --
 Para comprobar la exportación con el módulo Python público de BABYLON 60 instalado, define `B60_PYTHON=python3` al ejecutar `tests/ledger.spec.mjs`. Las pruebas de navegador automatizadas usan Chromium y WebKit con un tamaño de pantalla móvil. No certifican todos los dispositivos.
 
 Sirve únicamente `dist/` por HTTPS o usa `npm run preview` en localhost. La instalación y la caché sin conexión requieren un contexto seguro. Al publicar una actualización, cierra las ventanas de la app y vuelve a abrirla para activar la nueva versión.
+
+## Construcción aislada para escritorio con los recursos de la versión publicada
+
+El flujo normal de Vite sigue usando el código fuente completo. Si las dependencias de desarrollo no están disponibles, se puede reutilizar la [web de la versión 5.1.0-full.4](https://github.com/borjamoskv/babylon60-installer/releases/tag/v5.1.0-full.4). Esta alternativa comprueba la huella SHA-256 del ZIP y conserva el motor de esa versión. Incluye index.html, desktop.css, desktop.js, studio.js, ziggurat.svg y la plantilla de caché. El empaquetador expone tres funciones de CORTEX del módulo ya compilado. Los nombres internos corresponden exclusivamente a ese ZIP. Si cambia la huella o falta el enlace con esas funciones, se detiene. Los cambios futuros en el motor requieren el flujo normal.
+
+Desde mobile, usa Node 22.12 o posterior, unzip y una carpeta de salida nueva. Para la prueba hace falta Playwright y Chromium ya disponibles. La variable PLAYWRIGHT_MODULE admite el módulo local de Playwright y CHROME la ruta de su ejecutable. B60_PYTHON permite comprobar la copia SQLite con el motor de escritorio si ya está disponible en el entorno de prueba.
+
+```sh
+site=/ruta/Babylon60-v5.1.0-full.4-mobile-site.zip
+work=$(mktemp -d)
+node scripts/build-desktop.mjs "$site" "$work/web"
+unzip -q "$site" -d "$work/base"
+node tests/desktop.mjs "$work/web/dist" "$work/base" "$work/pruebas"
+```
+
+Sirve solo el contenido de web/dist en localhost o mediante HTTPS. Abrir directamente el index.html de dist impide el registro correcto de la aplicación web. La prueba simula el diálogo de instalación, la ventana independiente y el agente de usuario de Safari. Para confirmar una instalación real hay que completar el flujo del navegador y volver a abrir el icono.
+
+## Edición portátil de notas
+
+Abre **BABYLON-60.html** en una ventana normal de Chrome. Este archivo independiente contiene la interfaz, el código de CORTEX y SQLite. Se puede abrir sin servidor ni red. Incluye notas, búsqueda, historial, verificación y exportación. Para instalar una web en el Dock, usar herramientas o activar ERIDU, utiliza la edición web.
+
+El HTML no contiene tus notas. Los datos se guardan en el navegador, en un registro separado de la web. El almacenamiento de archivos locales varía según el navegador. Conserva el mismo perfil y la ubicación del archivo. Evita información sensible. Exporta una copia SQLite antes de cambiar de entorno. La interfaz todavía no importa copias.
+
+Para generar y probar el archivo a partir de la construcción aislada anterior, usa los mismos recursos ya disponibles.
+
+```sh
+node scripts/portable.mjs "$work/web"
+node tests/portable.mjs "$work/web/BABYLON-60.html" "$work/pruebas-portatil"
+```
+
+La prueba abre el archivo mediante su URL local en un navegador sin interfaz ni red y lo vuelve a abrir en otra pestaña del mismo perfil temporal. No acredita la apertura desde Finder.

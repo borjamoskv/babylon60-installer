@@ -126,7 +126,7 @@ test('open the agent guide offline and return to the same ledger', async ({page,
 test('Genesis, note, reopen offline, verify and run the compiled tools', async ({page,context}) => {
   const hash = await page.locator('#fingerprint').textContent()
   await page.locator('#install').click()
-  if (await page.locator('dialog').isVisible()) await page.locator('dialog button').click()
+  if (await page.locator('#guide').isVisible()) await page.locator('#guide button').click()
   await page.locator('#count').click()
   await page.locator('#text').fill('<b>Primer recuerdo</b>')
   await page.locator('#note button').click()
