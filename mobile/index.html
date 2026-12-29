@@ -5,24 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f5ee">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Registra tu primer evento y conversa con ERIDU en tu dispositivo.">
+  <meta name="description" content="Crea y verifica notas locales con CORTEX. La IA es opcional.">
   <title>BABYLON 60</title>
   <link rel="icon" href="./mark.svg">
   <link rel="apple-touch-icon" href="./icon180.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/desktop.css">
   <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/desktop.js"></script>
 </head>
 <body>
   <header><div class="brand"><img src="./mark.svg" width="38" height="38" alt="">BABYLON <b>60</b></div>
+    <span class="desk" id="spaceTitle"></span>
+    <button id="find" class="desk" aria-label="Buscar notas o acciones" aria-keyshortcuts="Meta+k Control+k">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Buscar notas o acciones</span><kbd id="searchKey">⌘ K</kbd>
+    </button>
+    <button id="options" class="desk small outline" aria-label="Configuración" title="Configuración">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+    </button>
     <button class="outline small" id="install">Instalar <i data-icon="save"></i></button>
   </header>
   <noscript>Activa JavaScript para crear tu ledger en este dispositivo.</noscript>
   <main>
     <p id="boot" role="status">Abriendo tu ledger y verificando Génesis…</p>
+    <div id="rescue" hidden>
+      <p>Abre la app desde su dirección HTTPS en una ventana normal. Comprueba el espacio disponible y el permiso para guardar datos del sitio. No borres el almacenamiento ni reinstales para corregir un fallo del registro.</p>
+      <button id="rescueReload">Volver a intentar</button>
+    </div>
     <section id="home" hidden>
       <p class="label"><span class="dot"></span> CORTEX · En este dispositivo</p>
       <h1 id="welcome">Tu historia empieza aquí.</h1>
+      <div class="workspace">
+      <div class="studio">
+        <form id="capture">
+          <label for="thought"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21l5-1L21 7a2.83 2.83 0 0 0-4-4L4 16l-1 5zm12-16 4 4M4 16l4 4"/></svg> Nota rápida</label>
+          <textarea rows="3" maxlength="4000" placeholder="¿Qué quieres recordar?" id="thought" required></textarea>
+          <div class="capture-bar">
+            <span id="saveMessage" role="status">Sin edición posterior</span>
+            <button type="submit" id="saveThought">Guardar nota <kbd id="saveKey">⌘ ↵</kbd></button>
+          </div>
+        </form>
+        <div class="row-title"><h2>Actividad reciente</h2><button class="link" id="seeHistory">Ver todo <i data-icon="arrow"></i></button></div>
+        <div id="recent" aria-label="Actividad reciente"></div>
+        <p id="feedStatus" role="status"></p>
+      </div>
+      <div class="history">
       <article id="receipt">
         <canvas id="seal" width="1000" height="380" aria-hidden="true"></canvas>
         <div class="inside">
@@ -31,7 +60,14 @@
           <button id="copy" aria-label="Copiar huella completa de Génesis"><code id="fingerprint"></code><i data-icon="copy"></i></button>
         </div>
       </article>
-      <div class="line summary"><span><i data-icon="check"></i> Cadena verificada</span><button class="link" data-go="ledger" id="count"></button></div>
+      <div class="line summary"><span><i data-icon="check"></i> <span id="chainStatus">Cadena verificada</span></span><button class="link" data-go="ledger" id="count"></button></div>
+        <div class="shortcuts">
+          <button class="desk quick" id="diagnose"><i data-icon="check"></i>Comprobar el registro<i data-icon="arrow"></i></button>
+          <button class="desk quick" id="backup"><i data-icon="save"></i>Exportar copia SQLite<i data-icon="arrow"></i></button>
+          <p class="desk hint">Las notas y las copias se guardan sin cifrar. Exporta una copia antes de borrar los datos del navegador.</p>
+        </div>
+      </div>
+      </div>
       <article class="card launch">
         <div class="line"><h2>ERIDU</h2><i data-icon="star"></i></div>
         <p>Habla con tu IA local. Tus mensajes y tus imágenes se quedan en el dispositivo.</p>
@@ -56,7 +92,7 @@
         </div>
         <p id="state" class="hint" role="status"></p>
         <details id="manual">
-          <summary>Usar archivos del teléfono</summary>
+          <summary><span class="phone">Usar archivos del teléfono</span><span class="desk">Usar archivos del equipo</span></summary>
           <p>Guarda los archivos de este modelo en tu dispositivo. Selecciónalos juntos para verificarlos y abrirlos sin otra copia. Tendrás que elegirlos de nuevo en cada sesión.</p>
           <div id="links"></div>
           <label>Archivos GGUF<input id="local" type="file" multiple></label>
@@ -74,19 +110,19 @@
       </div>
     </section>
     <section id="ledger" hidden>
-      <p class="label">CORTEX · SQLite</p>
-      <h1>Tu ledger.</h1>
+      <p class="label">CORTEX · Registro local</p>
+      <h1><span class="phone">Tu ledger.</span><span class="desk">Mis notas</span></h1>
       <div class="actions">
         <button class="outline" id="verify">Verificar <i data-icon="check"></i></button>
         <button class="outline" id="export">Exportar .db <i data-icon="save"></i></button>
       </div>
-      <p class="hint">Las entradas quedan registradas. Guarda una copia antes de borrar los datos del navegador o desinstalar. La base local y su copia se guardan sin cifrar.</p>
+      <p class="hint">Una vez guardada, la nota no se puede editar ni borrar desde la app. Las notas y sus copias se guardan sin cifrar.</p>
       <form class="card" id="note">
         <label for="text">Nueva nota</label>
         <textarea required id="text" rows="3" maxlength="4000" placeholder="¿Qué quieres recordar?"></textarea>
-        <button>Registrar evento</button>
+        <button>Guardar nota</button>
       </form>
-      <h2>Últimos eventos</h2><ol id="events"></ol>
+      <div id="historyTitle"><h2>Historial</h2><button class="link desk" id="lookup">Buscar en mis notas</button></div><ol id="events"></ol>
       <button class="link" id="more" hidden>Ver más</button>
     </section>
     <section id="tools" hidden>
@@ -113,18 +149,117 @@
     </section>
   </main>
   <nav aria-label="Secciones" hidden>
+    <button id="newNote" class="rail-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Nueva nota</button>
     <button data-go="home"><i data-icon="home"></i>Inicio</button>
     <button data-go="eridu"><i data-icon="star"></i>ERIDU</button>
-    <button data-go="ledger"><i data-icon="book"></i>Ledger</button>
+    <button data-go="ledger"><i data-icon="book"></i><span class="phone">Ledger</span><span class="desk">Mis notas</span></button>
     <button data-go="tools"><i data-icon="tools"></i>Herramientas</button>
+    <button class="rail-action" id="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m8 0h8M3 3h18v18H3z"/></svg>Asistente</button>
   </nav>
   <dialog id="guide">
     <h2>Instala BABYLON 60</h2>
+    <p><b>Mac con Safari · macOS 14 o posterior</b><br>Elige Archivo → Añadir al Dock y confirma con Añadir.</p>
+    <p><b>Chrome o Edge en ordenador</b><br>Busca el icono de instalación en la barra de direcciones o la opción de instalar esta página como aplicación en el menú.</p>
     <p><b>iPhone y iPad</b><br>En Safari, toca Compartir y luego Añadir a pantalla de inicio. Activa «Abrir como app web» si aparece.</p>
     <p><b>Android</b><br>En Chrome abre el menú ⋮ y elige Añadir a pantalla de inicio e Instalar.</p>
     <p>Ábrela desde el icono. Cada espacio de almacenamiento conserva su propio Génesis. Exporta el ledger si ya tienes notas en otra sesión.</p>
     <p><a href="./agente/">Instalar con ChatGPT o Claude ↗</a></p>
     <form method="dialog"><button>Cerrar</button></form>
+  </dialog>
+  <dialog id="setup" aria-labelledby="stepTitle">
+    <div class="setup-shell">
+      <aside class="journey">
+        <div class="wordmark"><img src="./mark.svg" width="44" height="44" alt="">BABYLON <b>60</b></div>
+        <ol aria-label="Pasos de configuración" id="steps">
+          <li aria-current="step"><span>1</span>Acceso</li>
+          <li><span>2</span>Preferencias</li>
+          <li><span>3</span>Comprobación</li>
+        </ol>
+        <img class="horizon" src="/ziggurat.svg" alt="">
+      </aside>
+      <div class="wizard">
+        <div class="wiz-top">
+          <span id="eyebrow">Asistente de inicio</span>
+          <button type="button" class="quiet" id="askHelp"><span aria-hidden="true">?</span> Ayuda</button>
+        </div>
+        <h1 id="stepTitle" tabindex="-1">Tu memoria, en tu equipo.</h1>
+        <div id="accessStep">
+          <p id="accessLead">Escribe, busca y verifica tus notas.<br>Sin cuenta, sin suscripción y con IA opcional.</p>
+          <div class="notice" id="installInfo" hidden>
+            <b id="installTitle"></b><p id="installText"></p>
+            <button type="button" id="promptInstall" hidden>Instalar aplicación</button>
+            <p id="installResult" role="status"></p>
+          </div>
+          <div id="localInfo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+            <span>Datos locales en este perfil · Sin cifrar</span></div>
+          <div id="scan" role="status"><span id="scanDot"></span><span id="scanInfo">Comprobando CORTEX…</span></div>
+        </div>
+        <div id="prefsStep" hidden>
+          <p>Personaliza el inicio. Podrás cambiarlo cuando quieras.</p>
+          <label for="spaceName">Nombre de tu espacio</label>
+          <input id="spaceName" aria-describedby="setupError" value="Mi espacio" maxlength="48" autocomplete="off" required>
+          <label for="initialView">Al abrir BABYLON 60</label>
+          <select id="initialView">
+            <option value="home">Inicio</option>
+            <option value="ledger">Ledger · Mis notas</option>
+            <option value="tools">Herramientas</option>
+          </select>
+          <label class="optional"><input type="checkbox" id="enableAI"><span>Mostrar ERIDU en el menú <small>Opcional. Tú decides si descargas un modelo más adelante.</small></span></label>
+        </div>
+        <div id="checkStep" hidden>
+          <p id="review"></p>
+          <div id="checks" role="status" aria-live="polite">
+            <div id="ledgerCheck"><strong>Registro de CORTEX</strong><span></span></div>
+            <div id="offlineCheck"><strong>Acceso sin conexión</strong><span></span></div>
+          </div>
+          <p class="hint">La base local no está cifrada. Exporta una copia desde Ledger antes de cambiar de perfil o borrar datos del sitio.</p>
+          <button type="button" id="retryCheck" class="outline" hidden>Reintentar comprobación</button>
+        </div>
+        <p role="alert" id="setupError" hidden></p>
+        <footer>
+          <button class="quiet" type="button" id="backStep" hidden>← Atrás</button>
+          <button class="quiet" type="button" id="cancelSetup" hidden>Cancelar</button>
+          <button type="button" id="instant" hidden><span>Abrir mi espacio</span><i data-icon="arrow"></i></button>
+          <button type="button" id="addApp" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8M12 6v8m-3-3 3 3 3-3"/></svg>Instalar</button>
+          <button type="button" id="advance"><span>Continuar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        </footer>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="setupHelp" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">Antes de empezar</h2>
+    <p>Usa un navegador actualizado en una ventana normal. La primera carga necesita conexión, HTTPS y almacenamiento local (IndexedDB). No se requieren permisos de administrador.</p>
+    <p>CORTEX abre y verifica tu registro. Si está vacío, crea el primer evento, Génesis. Tus notas se quedan en este perfil, sin sincronización con otras instalaciones.</p>
+    <p>Si eliges la aplicación, ábrela desde su icono antes de escribir notas. Algunos navegadores separan los datos de cada ventana instalada.</p>
+    <p>El asistente funciona sin IA. ERIDU solo descarga modelos cuando lo pides.</p>
+    <form method="dialog"><button>Entendido</button></form>
+  </dialog>
+  <dialog id="palette" aria-labelledby="palTitle">
+    <div class="row-title"><h2 id="palTitle">Asistente local</h2><form method="dialog"><button class="close-x" aria-label="Cerrar">Esc</button></form></div>
+    <p id="palHint">Elige una acción o busca una nota. Todo se ejecuta en este equipo.</p>
+    <input id="query" type="search" role="combobox" aria-label="Buscar notas y acciones" autocomplete="off" aria-controls="matches" aria-expanded="true" aria-autocomplete="list" placeholder="Buscar notas y acciones…" autofocus>
+    <div id="matches" role="listbox" aria-label="Resultados"></div>
+    <p id="queryState" role="status"></p>
+    <div class="keyGuide"><kbd>↑</kbd><kbd>↓</kbd> Seleccionar <kbd>↵</kbd> Abrir</div>
+  </dialog>
+  <dialog id="record" aria-labelledby="recordTitle">
+    <div class="row-title"><h2 id="recordTitle">Detalle</h2><form method="dialog"><button class="close-x" aria-label="Cerrar">Cerrar</button></form></div>
+    <p id="recordMeta"></p>
+    <div id="recordBody"></div>
+    <details id="recordProof"><summary>Huella del evento</summary><code id="recordHash"></code></details>
+    <button type="button" class="outline" id="copyText">Copiar texto</button>
+    <p id="recordStatus" role="status"></p>
+  </dialog>
+  <dialog id="health" aria-labelledby="healthTitle">
+    <div class="row-title"><h2 id="healthTitle">Estado de tu espacio</h2><form method="dialog"><button class="close-x" aria-label="Cerrar">Cerrar</button></form></div>
+    <p id="healthLine" role="status">Comprobando…</p>
+    <dl id="diagnostics">
+      <dt>Última comprobación</dt><dd id="checkedAt"></dd>
+      <dt>Acceso sin conexión</dt><dd id="cacheState"></dd>
+      <dt>Almacenamiento del sitio</dt><dd id="capacity"></dd>
+      <dt>Modo de acceso</dt><dd id="where"></dd>
+    </dl>
+    <div class="actions"><button id="runCheck">Volver a comprobar</button><button class="outline" id="exportCheck">Exportar copia</button></div>
   </dialog>
   <div id="toast" role="status" hidden></div>
 </body>
