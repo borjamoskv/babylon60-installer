@@ -15,9 +15,8 @@ const context = await chromium.launchPersistentContext('',{channel:'chrome',head
 context.setDefaultTimeout(30000)
 const page = context.pages()[0] || await context.newPage()
 const session = await context.newCDPSession(page)
-const manifestId = url
 
-async function launch() {
+async function launch(manifestId) {
   // Chrome returns the ID of a tab target. Playwright exposes the page
   // inside that tab, which can have a different target ID.
   const prior = new Set(context.pages())
@@ -55,7 +54,14 @@ try {
   const manifest = await session.send('Page.getAppManifest')
   assert.equal(manifest.url,new URL('manifest.webmanifest',url).href)
   const metadata = JSON.parse(manifest.data)
-  assert.equal(new URL(metadata.id,manifest.url).href,manifestId)
+  // A relative manifest ID resolves against the start URL's origin, unlike
+  // start_url and scope, which resolve against the manifest URL on Pages.
+  const manifestId = manifest.manifest.id
+  assert.equal(manifestId,new URL(metadata.id,new URL(url).origin).href)
+  assert.equal(new URL(manifestId).origin,new URL(url).origin)
+  assert.equal(manifest.manifest.startUrl,url)
+  assert.equal(manifest.manifest.scope,url)
+  console.log('Chrome manifest ID',manifestId,'start URL and scope',url)
   assert.equal(new URL(metadata.start_url,manifest.url).href,url)
   assert.equal(metadata.display,'standalone')
   assert.deepEqual((await session.send('Page.getInstallabilityErrors')).installabilityErrors,[])
@@ -71,7 +77,7 @@ try {
   // dialog. Select the app-window preference in this disposable profile only.
   await session.send('PWA.changeAppUserSettings',{manifestId,displayMode:'standalone'})
   console.log('Selected app-window launch preference for the test profile')
-  const app = await launch()
+  const app = await launch(manifestId)
   await app.locator('#instant').click()
   assert.equal(await app.locator('#fingerprint').textContent(),fingerprint)
   await app.locator('#thought').fill('PWA offline test')
@@ -80,7 +86,7 @@ try {
   console.log('PASS standalone launch, same Genesis and saved note')
   await app.close()
   await context.setOffline(true)
-  const reopened = await launch()
+  const reopened = await launch(manifestId)
   await reopened.waitForSelector('#recent .activity')
   assert.equal(await reopened.locator('#fingerprint').textContent(),fingerprint)
   assert.equal(await reopened.locator('#count').textContent(),'2 eventos →')
