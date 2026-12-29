@@ -1,5 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<rect width="128" height="128" rx="26" fill="#19282a"/>
-<circle cx="64" cy="33" r="10" fill="#ff9562"/>
-<path fill="#fbe8c7" d="M50 50h28l4 10H46zm-9 16h46l5 10H36zm-10 16h66l6 11H25z"/>
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="5%" r="80%">
+      <stop stop-color="#2e5090"/>
+      <stop offset=".54" stop-color="#142a51"/>
+      <stop offset="1" stop-color="#080f20"/>
+    </radialGradient>
+    <linearGradient id="silver" x1="25" y1="0" x2="103" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#adbbd1"/>
+      <stop offset=".32" stop-color="#f8fbff"/>
+      <stop offset=".52" stop-color="#e2e8f2"/>
+      <stop offset=".77" stop-color="#bcc8dd"/>
+      <stop offset="1" stop-color="#edf3ff"/>
+    </linearGradient>
+    <radialGradient id="moon" cx=".35" cy=".2" r=".86">
+      <stop stop-color="#dbedff"/>
+      <stop offset=".65" stop-color="#93bcff"/>
+      <stop offset="1" stop-color="#6394e4"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#sky)"/>
+  <circle cx="64" cy="33" r="10" fill="url(#moon)"/>
+  <path fill="url(#silver)" d="M50 50h28l4 10H46zm-9 16h46l5 10H36zm-10 16h66l6 11H25z"/>
+  <path fill="#607398" opacity=".52" d="M78 50l4 10H63zm9 16 5 10H64zm10 16 6 11H64z"/>
+  <path fill="#fff" opacity=".7" d="M50 50h28l-29 2zm-9 16h46l-47 2zm-10 16h66l-67 2z"/>
 </svg>
