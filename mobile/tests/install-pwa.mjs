@@ -62,7 +62,9 @@ try {
   const fingerprint = await page.locator('#fingerprint').textContent()
   assert.ok(fingerprint)
   console.log('PASS manifest, offline cache, installability and initial Genesis')
-  await session.send('PWA.install',{manifestId,installUrlOrBundleUrl:url})
+  // Use the active page's validated manifest. Supplying installUrlOrBundleUrl
+  // would start a separate, out-of-page fetch instead of installing this tab.
+  await session.send('PWA.install',{manifestId})
   await session.send('PWA.getOsAppState',{manifestId})
   console.log('PASS installed in isolated Chrome profile')
   // CDP installs default to a tab because they skip the interactive install
