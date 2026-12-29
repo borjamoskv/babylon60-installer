@@ -65,6 +65,10 @@ try {
   await session.send('PWA.install',{manifestId,installUrlOrBundleUrl:url})
   await session.send('PWA.getOsAppState',{manifestId})
   console.log('PASS installed in isolated Chrome profile')
+  // CDP installs default to a tab because they skip the interactive install
+  // dialog. Select the app-window preference in this disposable profile only.
+  await session.send('PWA.changeAppUserSettings',{manifestId,displayMode:'standalone'})
+  console.log('Selected app-window launch preference for the test profile')
   const app = await launch()
   await app.locator('#instant').click()
   assert.equal(await app.locator('#fingerprint').textContent(),fingerprint)
