@@ -18,23 +18,26 @@ const session = await context.newCDPSession(page)
 const manifestId = url
 
 async function launch() {
+  // Chrome returns the ID of a tab target. Playwright exposes the page
+  // inside that tab, which can have a different target ID.
+  const prior = new Set(context.pages())
   const {targetId} = await session.send('PWA.launch',{manifestId})
+  assert.ok(targetId)
   const deadline = Date.now() + 20000
   while (Date.now() < deadline) {
     for (const candidate of context.pages()) {
-      if (candidate === page || candidate.isClosed()) continue
-      const client = await context.newCDPSession(candidate)
-      const {targetInfo} = await client.send('Target.getTargetInfo')
-      await client.detach()
-      if (targetInfo.targetId === targetId) {
-        await candidate.waitForURL(url)
-        await candidate.waitForFunction(() => matchMedia('(display-mode: standalone)').matches)
-        return candidate
-      }
+      if (prior.has(candidate) || candidate.isClosed() || candidate.url() !== url) continue
+      await candidate.waitForLoadState('domcontentloaded')
+      const mode = await candidate.evaluate(() =>
+        ['standalone','browser','minimal-ui','fullscreen'].find(m => matchMedia('(display-mode: ' + m + ')').matches))
+      console.log('Launched window',candidate.url(),'mode',mode)
+      assert.equal(mode,'standalone')
+      return candidate
     }
     await delay(250)
   }
-  throw Error('Chrome did not expose the launched application window')
+  console.log('Pages',context.pages().map(p => [p.url(),prior.has(p)]))
+  throw Error('Chrome did not expose a new application page at ' + url)
 }
 
 try {
